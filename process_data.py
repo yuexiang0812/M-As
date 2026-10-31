@@ -48,7 +48,7 @@ URL = (
     "?rlkey=is87wcnvnd9qm2l9kngax4v0c&st=98gqepip&dl=1"
 )
 ZIP_NAME = "rb5xgkozvjtmwrft.dta.zip"
-CHUNK_ROWS = 200_000      # 每块读取的行数
+CHUNK_ROWS = 50_000       # 每块读取的行数（本数据每行约 9 KB，5 万行约 0.5 GB）
 MAX_CATEGORIES = 30       # 字符串变量取值不超过该数目时，统计各取值频数
 
 
@@ -118,9 +118,42 @@ def extract_or_stream(zip_path: Path, target: Path):
 
     def open_from_zip():
         zf = zipfile.ZipFile(zip_path)
-        return zf.open(member)
+        return ZipStream(zf.open(member))
 
     return member.filename, open_from_zip
+
+
+class ZipStream:
+    """包装 zipfile 的解压流。
+
+    ZipExtFile.read(n) 在 n 很大时会反复拼接 bytes，耗时随 n 平方增长
+    （一次读 1 GB 要很久）。这里改用 read1 分段读取再一次性拼接，
+    其余接口（seek/tell 等）直接转给原对象。
+    """
+
+    def __init__(self, raw):
+        self._raw = raw
+
+    def read(self, n=-1):
+        if n is None or n < 0:
+            return self._raw.read()
+        parts, left = [], n
+        while left > 0:
+            data = self._raw.read1(min(left, 1 << 24))
+            if not data:
+                break
+            parts.append(data)
+            left -= len(data)
+        return b"".join(parts)
+
+    def __getattr__(self, name):
+        return getattr(self._raw, name)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self._raw.close()
 
 
 # ---------------------------------------------------------------------------
