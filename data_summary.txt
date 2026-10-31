@@ -1,0 +1,555 @@
+[下载] 已存在有效的压缩包，跳过下载: /tmp/data_run/rb5xgkozvjtmwrft.dta.zip
+[解压] 压缩包内容:
+  - rb5xgkozvjtmwrft.dta  压缩 1.09 GB -> 解压 43.31 GB
+[解压] 磁盘剩余 31.1 GB，不足以解压 43.3 GB，改为直接从 zip 中流式读取（不落盘）。
+
+[读取] rb5xgkozvjtmwrft.dta（每块 50,000 行）
+
+================================================================================
+数据维度: 4,661,602 行 × 161 列   (.dta 文件大小 43.3 GB)
+变量类型: 数值 97 个, 日期 24 个, 字符串 40 个
+
+--- 变量列表（类型 / 非缺失数 / 缺失比例 / 变量标签）---
+                                       dtype     非缺失数    缺失比例                                                           标签
+transactionid                        float64  4661602  0.0000                               (transactionid) Transaction ID
+announceddate                  datetime64[s]  4661602  0.0000                               (announceddate) Announced Date
+transactiontype                          str  4661602  0.0000                           (transactiontype) Transaction Type
+transactionidtypeid                  float64  4661602  0.0000                 (transactionidtypeid) Transaction ID Type ID
+tgtcompanyid                         float64  4661602  0.0000                             (tgtcompanyid) Target Company ID
+tgtcompanyname                           str  4661010  0.0001                         (tgtcompanyname) Target Company Name
+tgtcompanystatus                         str  4661010  0.0001                     (tgtcompanystatus) Target Company Status
+tgtcompanytype                           str  4661010  0.0001                         (tgtcompanytype) Target Company Type
+transtgttradingitem                  float64   369004  0.9208        (transtgttradingitem) Transaction Target Trading Item
+transstake                               str  2030266  0.5645                               (transstake) Transaction Stake
+tgtinstanceid                        float64        0  1.0000                           (tgtinstanceid) Target Instance ID
+transtitle                               str      458  0.9999                               (transtitle) Transaction Title
+relcompanyid                         float64  3134820  0.3275                            (relcompanyid) Related Company ID
+relcompanyname                           str  3134820  0.3275                        (relcompanyname) Related Company Name
+relcompanystatus                         str  3134820  0.3275                    (relcompanystatus) Related Company Status
+companyreltypeid                     float64  3134820  0.3275                       (companyreltypeid) Company Rel Type ID
+compreltype                              str  3134820  0.3275                          (compreltype) Company Relation Type
+companyrelid                         float64  3409899  0.2685                                (companyrelid) Company Rel ID
+compreltotrans                           str  3409899  0.2685             (compreltotrans) Company Relation to Transaction
+lateststatus                             str  2034460  0.5636                                 (lateststatus) Latest Status
+lateststatusdatetime           datetime64[s]  2034447  0.5636               (lateststatusdatetime) Latest Status Date Time
+statusid                             float64  4661578  0.0000                                         (statusid) Status ID
+roundnumber                              str  1486384  0.6811                                   (roundnumber) Round Number
+transactionsize                      float64  3145582  0.3252                           (transactionsize) Transaction Size
+transsizeusd                         float64        0  1.0000                          (transsizeusd) Transaction Size USD
+comments                                 str  2034510  0.5636                              (comments) Transaction Comments
+closedcanceledres                        str  1768542  0.6206             (closedcanceledres) Closed\\Cancelled Resolution
+predealsituation                         str   239629  0.9486                        (predealsituation) Pre-Deal Situation
+totalinvestment                      float64   333857  0.9284                           (totalinvestment) Total Investment
+_tema001                             float64        0  1.0000                                 (_tema001) Individual Equity
+leadinvestorflag                     float64  3409899  0.2685                        (leadinvestorflag) Lead Investor Flag
+percentacquired                      float64  1685309  0.6385                           (percentacquired) Percent Acquired
+percentownership                     float64   866017  0.8142                         (percentownership) Percent Ownership
+localcurrency                            str  4661602  0.0000                               (localcurrency) Local Currency
+primaryfeaturename                       str  2035268  0.5634        (primaryfeaturename) Transaction Primary Feature Name
+transactionprimaryfeatureid          float64  2035268  0.5634  (transactionprimaryfeatureid) Transaction Primary Featur...
+closingdate                    datetime64[s]  3906114  0.1621                                   (closingdate) Closing Date
+effectivedate                  datetime64[s]    76768  0.9835                               (effectivedate) Effective Date
+expireddate                    datetime64[s]    70770  0.9848                                   (expireddate) Expired Date
+expregexpirationdate           datetime64[s]        0  1.0000  (expregexpirationdate) Expected Registration Expiration ...
+suspendeddate                  datetime64[s]      580  0.9999                               (suspendeddate) Suspended Date
+regfileddate                   datetime64[s]        0  1.0000                       (regfileddate) Registration Filed Date
+regeffectivedate               datetime64[s]      541  0.9999               (regeffectivedate) Registration Effective Date
+loidate                        datetime64[s]   133232  0.9714                              (loidate) Letter of Intent Date
+bidmadedate                    datetime64[s]    56324  0.9879                                  (bidmadedate) Bid Made Date
+definitiveagreementdate        datetime64[s]  1913800  0.5895          (definitiveagreementdate) Definitive Agreement Date
+periodenddate                  datetime64[s]   280770  0.9398                              (periodenddate) Period End Date
+fileno                                   str        0  1.0000                                         (fileno) File Number
+issuercontact                            str        0  1.0000                               (issuercontact) Issuer Contact
+issuercontacttitle                       str        0  1.0000                    (issuercontacttitle) Issuer Contact Title
+filedenddate                   datetime64[s]   277654  0.9404                                (filedenddate) Filed End Date
+offfileno                                str        0  1.0000                                  (offfileno) Off File Number
+sfileno                                  str    32298  0.9931                                      (sfileno) S File Number
+accession                                str   224833  0.9518                                 (accession) Accession Number
+dealapproach                             str  1920532  0.5880                                 (dealapproach) Deal Approach
+dealattitude                             str  1920528  0.5880                                 (dealattitude) Deal Attitude
+dealresolution                           str  1944124  0.5829                             (dealresolution) Deal Resolution
+accountingmethod                         str  1920530  0.5880                         (accountingmethod) Accounting Method
+tgtsecexar                           float64        0  1.0000            (tgtsecexar) As Reported Target Security Exchange
+tgtsecnamar                              str        0  1.0000               (tgtsecnamar) As Reported Target Security Name
+tgtsecsymboltypear                   float64        0  1.0000  (tgtsecsymboltypear) As Reported Target Security Symbol ...
+tgtsecsymbolvalar                        str        0  1.0000  (tgtsecsymbolvalar) As Reported Target Security Symbol V...
+tgtsectickerar                           str        0  1.0000          (tgtsectickerar) As Reported Target Security Ticker
+acqsecnotecur                            str        0  1.0000               (acqsecnotecur) Current Acquirer Security Note
+adjfootnotecur                           str        0  1.0000                 (adjfootnotecur) Current Adjustment Footnote
+tgtsecnotecur                            str        0  1.0000                 (tgtsecnotecur) Current Target Security Note
+offrcshprcperacqsharedate      datetime64[s]        0  1.0000  (offrcshprcperacqsharedate) Offer Cash Price Per Acquire...
+offracquirersecnote                      str        0  1.0000         (offracquirersecnote) Offered Acquirer Security Note
+offradjfootnote                          str        0  1.0000                (offradjfootnote) Offered Adjustment Footnote
+offrtargetsecuritynote                   str        0  1.0000        (offrtargetsecuritynote) Offered Target Security Note
+pctsoughtflag                        float64        0  1.0000                          (pctsoughtflag) Percent Sought Flag
+buybackrenewal                       float64   109652  0.9765                        (buybackrenewal) Buyback Renewal Flag
+cshequivpertgtsharunitfxd            float64        0  1.0000  (cshequivpertgtsharunitfxd) Cash Equivalent Per Target S...
+considexchratiofixedflg              float64        0  1.0000  (considexchratiofixedflg) Consideration Exchange Ratio F...
+couponttype                          float64        0  1.0000                                    (couponttype) Coupon Type
+couponrate                           float64        0  1.0000                                     (couponrate) Coupon Rate
+maturitydate                   datetime64[s]        0  1.0000                                 (maturitydate) Maturity Date
+overallotmentamt                     float64        0  1.0000                      (overallotmentamt) Overallotment Amount
+overallotmentexdate            datetime64[s]        0  1.0000           (overallotmentexdate) Overallotment Excerised Date
+overallotmentexamt                   float64        0  1.0000          (overallotmentexamt) Overallotment Exercised Amount
+overallotmentshrs                    float64        0  1.0000                     (overallotmentshrs) Overallotment Shares
+overallotmentshrsex                  float64        0  1.0000         (overallotmentshrsex) Overallotment Shares Exercised
+price                                float64        0  1.0000                                                (price) Price
+pricepct                             float64        0  1.0000                                         (pricepct) Price (%)
+pricemax                             float64        0  1.0000                                         (pricemax) Price Max
+pricemin                             float64        0  1.0000                                         (pricemin) Price Min
+primaryshares                        float64        0  1.0000                               (primaryshares) Primary Shares
+principalamount                      float64        0  1.0000                           (principalamount) Principal Amount
+proceeds                             float64        0  1.0000                                          (proceeds) Proceeds
+netproceeds                          float64        0  1.0000                                   (netproceeds) Net Proceeds
+netproceedstocompany                 float64        0  1.0000               (netproceedstocompany) Net Proceeds to Company
+netproceedstoshareholders            float64        0  1.0000     (netproceedstoshareholders) Net Proceeds to Shareholders
+proceedsincloverallotment            float64        0  1.0000     (proceedsincloverallotment) Proceeds incl. Overallotment
+proceedsincloverallotmentex          float64        0  1.0000  (proceedsincloverallotmentex) Proceeds Incl. Overallotme...
+lockupcomments                           str        0  1.0000                            (lockupcomments) Lock-Up Comments
+referencerate                            str        0  1.0000                               (referencerate) Reference Rate
+repurchaseasofdate             datetime64[s]    96582  0.9793                   (repurchaseasofdate) Repurchase as of Date
+secondaryshares                      float64        0  1.0000                           (secondaryshares) Secondary Shares
+securitiesoffered                    float64        0  1.0000                       (securitiesoffered) Securities Offered
+shoutpreoffer                        float64        0  1.0000               (shoutpreoffer) Share Outstanding Pre-Offering
+shoutoffred                          float64        0  1.0000  (shoutoffred) Shares Offered (Including Overallotment Ex...
+specialcommitteeflg                  float64    63755  0.9863                 (specialcommitteeflg) Special Committee Flag
+spread                               float64        0  1.0000                                        (spread) Spread (BPS)
+eqtypuboffr1dayretpct                float64        0  1.0000  (eqtypuboffr1dayretpct) Equity Public Offering - 1 Day R...
+eqtypuboffr1dayprc                   float64        0  1.0000    (eqtypuboffr1dayprc) Equity Public Offering - 1 Day Price
+tottakedowns                         float64        0  1.0000                               (tottakedowns) Total Takedowns
+eqtypuboffr1wkretpct                 float64        0  1.0000  (eqtypuboffr1wkretpct) Equity Public Offering - 1 Week R...
+totunderwritercomppct                float64        0  1.0000   (totunderwritercomppct) Total Underwriter Compensation (%)
+curcalccashpriceperacqshrdate  datetime64[s]        0  1.0000  (curcalccashpriceperacqshrdate) Current Calculated Cash ...
+eqtypuboffr1wkprc                    float64        0  1.0000    (eqtypuboffr1wkprc) Equity Public Offering - 1 Week Price
+eqtypuboffr1monretpct                float64        0  1.0000  (eqtypuboffr1monretpct) Equity Public Offering - 1 Month...
+transaquirtradingitem                float64   631911  0.8644    (transaquirtradingitem) Transaction Acquirer Trading Item
+eqtypuboffr1monprc                   float64        0  1.0000  (eqtypuboffr1monprc) Equity Public Offering - 1 Month Price
+transannheadline                         str   909574  0.8049            (transannheadline) Transaction Announced Headline
+eqtypuboffr3monretpct                float64        0  1.0000  (eqtypuboffr3monretpct) Equity Public Offering - 3 Month...
+transannkeydevid                     float64  1021050  0.7810          (transannkeydevid) Transaction Announced Key Dev ID
+eqtypuboffr3monprc                   float64        0  1.0000  (eqtypuboffr3monprc) Equity Public Offering - 3 Month Price
+transcanceledkeydevid                float64  1860374  0.6009     (transcanceledkeydevid) Transaction Cancelled Key Dev ID
+eqtypuboffr6monretpct                float64        0  1.0000  (eqtypuboffr6monretpct) Equity Public Offering - 6 Month...
+transchangeincontrol                 float64  2030311  0.5645         (transchangeincontrol) Transaction Change in Control
+eqtypuboffr6monprc                   float64        0  1.0000  (eqtypuboffr6monprc) Equity Public Offering - 6 Month Price
+transcondresponseid                  float64   246317  0.9472      (transcondresponseid) Transaction Condition Response ID
+eqtypuboffr1yrretpct                 float64        0  1.0000  (eqtypuboffr1yrretpct) Equity Public Offering - 1 Year R...
+eqtypuboffr1yrprc                    float64        0  1.0000    (eqtypuboffr1yrprc) Equity Public Offering - 1 Year Price
+discountpersecurityabs               float64        0  1.0000         (discountpersecurityabs) Discount per Security (Abs)
+transconsiddetailexrate              float64        0  1.0000  (transconsiddetailexrate) Transaction Consideration Deta...
+netproceedspersecabs                 float64        0  1.0000       (netproceedspersecabs) Net Proceeds per Security (Abs)
+discountpersecpct                    float64        0  1.0000                (discountpersecpct) Discount per Security (%)
+netproceedspersecpct                 float64        0  1.0000         (netproceedspersecpct) Net Proceeds Per Security (%)
+primarysecurityflg                   float64        0  1.0000                   (primarysecurityflg) Primary Security Flag
+grossproceedsconsid                  float64        0  1.0000         (grossproceedsconsid) Gross Proceeds (Consideration)
+totalnetproceedsconsid               float64        0  1.0000  (totalnetproceedsconsid) Total Net Proceeds (Consideration)
+pctnetproceedstocompanyconsid        float64        0  1.0000  (pctnetproceedstocompanyconsid) % of Net Proceeds to Com...
+netproceedstocompanyconsid           float64        0  1.0000  (netproceedstocompanyconsid) Net Proceeds to Company (Co...
+pctnetproceedstoshrhldsconsid        float64        0  1.0000  (pctnetproceedstoshrhldsconsid) % of Net Proceeds to Sha...
+netproceedstoshrhldsconsid           float64        0  1.0000  (netproceedstoshrhldsconsid) Net Proceeds to Shareholder...
+totalregamountconsid                 float64        0  1.0000  (totalregamountconsid) Total Registration Amount (Consid...
+principalincrement                   float64        0  1.0000                     (principalincrement) Principal Increment
+shoutasofdate                  datetime64[s]        0  1.0000                (shoutasofdate) Shares Outstanding As Of Date
+prcminpct                            float64        0  1.0000                                    (prcminpct) Price Min (%)
+prcmaxpct                            float64        0  1.0000                                    (prcmaxpct) Price Max (%)
+expectedofferdate              datetime64[s]        0  1.0000                      (expectedofferdate) Expected Offer Date
+tgtsecsubtypeidar                    float64        0  1.0000  (tgtsecsubtypeidar) As Reported Target Security Sub Type ID
+transconsiddetailcurr                float64        0  1.0000  (transconsiddetailcurr) Transaction Consideration Detail...
+currencyid                           float64  4661602  0.0000                                     (currencyid) Currency ID
+tgtcompanystatustypeid               float64  4661010  0.0001              (tgtcompanystatustypeid) Company Status Type ID
+tgtcompanytypeid                     float64  4661010  0.0001                           (tgtcompanytypeid) Company Type ID
+transactiontocompanyrelid            float64  3409899  0.2685    (transactiontocompanyrelid) Transaction to Company Rel ID
+transactiontocompreltypeid           float64  3409899  0.2685  (transactiontocompreltypeid) Transaction to Company Rel ...
+currentinvestment                    float64   267159  0.9427                       (currentinvestment) Current Investment
+companystatustypeid                  float64  3134820  0.3275                 (companystatustypeid) Company Status Type ID
+companytypeid                        float64  3134820  0.3275                              (companytypeid) Company Type ID
+transactiontoprimaryfeatureid        float64  2035268  0.5634  (transactiontoprimaryfeatureid) Transaction to Primary F...
+transstakeid                         float64  2030266  0.5645                          (transstakeid) Transaction Stake ID
+accountingmethodid                   float64  1920530  0.5880                    (accountingmethodid) Accounting Method ID
+dealattitudeid                       float64  1920528  0.5880                            (dealattitudeid) Deal Attitude ID
+dealapproachid                       float64  1920532  0.5880                            (dealapproachid) Deal Approach ID
+diannounceddate                datetime64[s]  2035260  0.5634                          (diannounceddate) DI Announced Date
+diclosingdate                  datetime64[s]  1678038  0.6400                              (diclosingdate) DI Closing Date
+canceleddate                   datetime64[s]   124940  0.9732                                 (canceleddate) Canceled Date
+relcompanytype                           str  3134820  0.3275                        (relcompanytype) Related Company Type
+
+--- 前 5 行（转置显示）---
+                                                                                         0                        1                      2                          3                                      4
+transactionid                                                                     449455.0                 451477.0              3655704.0                  3655705.0                              3655706.0
+announceddate                                                          2006-09-21 00:00:00      2002-11-08 00:00:00    2002-06-25 00:00:00        2002-06-25 00:00:00                    2002-06-25 00:00:00
+transactiontype                                                         Merger/Acquisition        Private Placement        Public Offering         Shelf Registration                     Shelf Registration
+transactionidtypeid                                                                    2.0                      1.0                    6.0                       15.0                                   15.0
+tgtcompanyid                                                                       24341.0                  94273.0              3566004.0                  3542289.0                              3566005.0
+tgtcompanyname                                                       Advanced Access, Inc.     Aeriform Corporation  Mentor Promotions Inc  BNL Financial Corporation  American Fidelity Deposit Corporation
+tgtcompanystatus                                                      Operating Subsidiary                 Acquired              Operating                   Acquired                              Operating
+tgtcompanytype                                                             Private Company          Private Company        Private Company            Private Company                        Private Company
+transtgttradingitem                                                                    NaN                      NaN                    NaN                        NaN                                    NaN
+transstake                                                                             Yes                                                                                                                  
+tgtinstanceid                                                                          NaN                      NaN                    NaN                        NaN                                    NaN
+transtitle                                                                                                                                                                                                  
+relcompanyid                                                                      698296.0                  18759.0                    NaN                        NaN                                    NaN
+relcompanyname                                                   Dominion Enterprises Inc.   American Capital, Ltd.                                                                                         
+relcompanystatus                                                      Operating Subsidiary     Operating Subsidiary                                                                                         
+companyreltypeid                                                                       5.0                      2.0                    NaN                        NaN                                    NaN
+compreltype                                              Current Subsidiary/Operating Unit         Prior Investment                                                                                         
+companyrelid                                                                    29228300.0                3832249.0                    NaN                        NaN                                    NaN
+compreltotrans                                                            Investor / Buyer         Investor / Buyer                                                                                         
+lateststatus                                                                        Closed                                                                                                                  
+lateststatusdatetime                                                   2006-09-21 00:00:00                      NaT                    NaT                        NaT                                    NaT
+statusid                                                                               2.0                      2.0                   13.0                       13.0                                   10.0
+roundnumber                                                                                                       2                                                                                         
+transactionsize                                                                        NaN                     23.0                    1.0                        1.0                                    9.0
+transsizeusd                                                                           NaN                      NaN                    NaN                        NaN                                    NaN
+comments                       Dominion Enterprises acquired ADVANCED ACCESS for an und...                                                                                                                  
+closedcanceledres                           Dominion Enterprises acquired ADVANCED ACCESS.                                                                                                                  
+predealsituation                                                                                                                                                                                            
+totalinvestment                                                                        NaN                     30.5                    NaN                        NaN                                    NaN
+_tema001                                                                               NaN                      NaN                    NaN                        NaN                                    NaN
+leadinvestorflag                                                                       0.0                      1.0                    NaN                        NaN                                    NaN
+percentacquired                                                                      100.0                      NaN                    NaN                        NaN                                    NaN
+percentownership                                                                     100.0                      NaN                    NaN                        NaN                                    NaN
+localcurrency                                                                          USD                      USD                    USD                        USD                                    USD
+primaryfeaturename                                             Acquisition of Equity Stake                                                                                                                  
+transactionprimaryfeatureid                                                            1.0                      NaN                    NaN                        NaN                                    NaN
+closingdate                                                            2006-09-21 00:00:00      2002-11-08 00:00:00                    NaT                        NaT                                    NaT
+effectivedate                                                                          NaT                      NaT                    NaT                        NaT                                    NaT
+expireddate                                                                            NaT                      NaT                    NaT                        NaT                                    NaT
+expregexpirationdate                                                                   NaT                      NaT                    NaT                        NaT                                    NaT
+suspendeddate                                                                          NaT                      NaT                    NaT                        NaT                                    NaT
+regfileddate                                                                           NaT                      NaT                    NaT                        NaT                                    NaT
+regeffectivedate                                                                       NaT                      NaT                    NaT                        NaT                                    NaT
+loidate                                                                                NaT                      NaT                    NaT                        NaT                                    NaT
+bidmadedate                                                                            NaT                      NaT                    NaT                        NaT                                    NaT
+definitiveagreementdate                                                2006-09-21 00:00:00                      NaT                    NaT                        NaT                                    NaT
+periodenddate                                                                          NaT                      NaT                    NaT                        NaT                                    NaT
+fileno                                                                                                                                                                                                      
+issuercontact                                                                                                                                                                                               
+issuercontacttitle                                                                                                                                                                                          
+filedenddate                                                                           NaT                      NaT                    NaT                        NaT                                    NaT
+offfileno                                                                                                                                                                                                   
+sfileno                                                                                                                                                                                                     
+accession                                                                                                                                                                                                   
+dealapproach                                                                   Unsolicited                                                                                                                  
+dealattitude                                                                      Friendly                                                                                                                  
+dealresolution                 Dominion Enterprises completed the acquisition of ADVANC...                                                                                                                  
+accountingmethod                                                                  Purchase                                                                                                                  
+tgtsecexar                                                                             NaN                      NaN                    NaN                        NaN                                    NaN
+tgtsecnamar                                                                                                                                                                                                 
+tgtsecsymboltypear                                                                     NaN                      NaN                    NaN                        NaN                                    NaN
+tgtsecsymbolvalar                                                                                                                                                                                           
+tgtsectickerar                                                                                                                                                                                              
+acqsecnotecur                                                                                                                                                                                               
+adjfootnotecur                                                                                                                                                                                              
+tgtsecnotecur                                                                                                                                                                                               
+offrcshprcperacqsharedate                                                              NaT                      NaT                    NaT                        NaT                                    NaT
+offracquirersecnote                                                                                                                                                                                         
+offradjfootnote                                                                                                                                                                                             
+offrtargetsecuritynote                                                                                                                                                                                      
+pctsoughtflag                                                                          NaN                      NaN                    NaN                        NaN                                    NaN
+buybackrenewal                                                                         NaN                      NaN                    NaN                        NaN                                    NaN
+cshequivpertgtsharunitfxd                                                              NaN                      NaN                    NaN                        NaN                                    NaN
+considexchratiofixedflg                                                                NaN                      NaN                    NaN                        NaN                                    NaN
+couponttype                                                                            NaN                      NaN                    NaN                        NaN                                    NaN
+couponrate                                                                             NaN                      NaN                    NaN                        NaN                                    NaN
+maturitydate                                                                           NaT                      NaT                    NaT                        NaT                                    NaT
+overallotmentamt                                                                       NaN                      NaN                    NaN                        NaN                                    NaN
+overallotmentexdate                                                                    NaT                      NaT                    NaT                        NaT                                    NaT
+overallotmentexamt                                                                     NaN                      NaN                    NaN                        NaN                                    NaN
+overallotmentshrs                                                                      NaN                      NaN                    NaN                        NaN                                    NaN
+overallotmentshrsex                                                                    NaN                      NaN                    NaN                        NaN                                    NaN
+price                                                                                  NaN                      NaN                    NaN                        NaN                                    NaN
+pricepct                                                                               NaN                      NaN                    NaN                        NaN                                    NaN
+pricemax                                                                               NaN                      NaN                    NaN                        NaN                                    NaN
+pricemin                                                                               NaN                      NaN                    NaN                        NaN                                    NaN
+primaryshares                                                                          NaN                      NaN                    NaN                        NaN                                    NaN
+principalamount                                                                        NaN                      NaN                    NaN                        NaN                                    NaN
+proceeds                                                                               NaN                      NaN                    NaN                        NaN                                    NaN
+netproceeds                                                                            NaN                      NaN                    NaN                        NaN                                    NaN
+netproceedstocompany                                                                   NaN                      NaN                    NaN                        NaN                                    NaN
+netproceedstoshareholders                                                              NaN                      NaN                    NaN                        NaN                                    NaN
+proceedsincloverallotment                                                              NaN                      NaN                    NaN                        NaN                                    NaN
+proceedsincloverallotmentex                                                            NaN                      NaN                    NaN                        NaN                                    NaN
+lockupcomments                                                                                                                                                                                              
+referencerate                                                                                                                                                                                               
+repurchaseasofdate                                                                     NaT                      NaT                    NaT                        NaT                                    NaT
+secondaryshares                                                                        NaN                      NaN                    NaN                        NaN                                    NaN
+securitiesoffered                                                                      NaN                      NaN                    NaN                        NaN                                    NaN
+shoutpreoffer                                                                          NaN                      NaN                    NaN                        NaN                                    NaN
+shoutoffred                                                                            NaN                      NaN                    NaN                        NaN                                    NaN
+specialcommitteeflg                                                                    NaN                      NaN                    NaN                        NaN                                    NaN
+spread                                                                                 NaN                      NaN                    NaN                        NaN                                    NaN
+eqtypuboffr1dayretpct                                                                  NaN                      NaN                    NaN                        NaN                                    NaN
+eqtypuboffr1dayprc                                                                     NaN                      NaN                    NaN                        NaN                                    NaN
+tottakedowns                                                                           NaN                      NaN                    NaN                        NaN                                    NaN
+eqtypuboffr1wkretpct                                                                   NaN                      NaN                    NaN                        NaN                                    NaN
+totunderwritercomppct                                                                  NaN                      NaN                    NaN                        NaN                                    NaN
+curcalccashpriceperacqshrdate                                                          NaT                      NaT                    NaT                        NaT                                    NaT
+eqtypuboffr1wkprc                                                                      NaN                      NaN                    NaN                        NaN                                    NaN
+eqtypuboffr1monretpct                                                                  NaN                      NaN                    NaN                        NaN                                    NaN
+transaquirtradingitem                                                                  NaN                      NaN                    NaN                        NaN                                    NaN
+eqtypuboffr1monprc                                                                     NaN                      NaN                    NaN                        NaN                                    NaN
+transannheadline                                                                                                                                                                                            
+eqtypuboffr3monretpct                                                                  NaN                      NaN                    NaN                        NaN                                    NaN
+transannkeydevid                                                                       NaN                      NaN                    NaN                        NaN                                    NaN
+eqtypuboffr3monprc                                                                     NaN                      NaN                    NaN                        NaN                                    NaN
+transcanceledkeydevid                                                            3191188.0                      NaN                    NaN                        NaN                                    NaN
+eqtypuboffr6monretpct                                                                  NaN                      NaN                    NaN                        NaN                                    NaN
+transchangeincontrol                                                                   1.0                      NaN                    NaN                        NaN                                    NaN
+eqtypuboffr6monprc                                                                     NaN                      NaN                    NaN                        NaN                                    NaN
+transcondresponseid                                                                    NaN                      NaN                    NaN                        NaN                                    NaN
+eqtypuboffr1yrretpct                                                                   NaN                      NaN                    NaN                        NaN                                    NaN
+eqtypuboffr1yrprc                                                                      NaN                      NaN                    NaN                        NaN                                    NaN
+discountpersecurityabs                                                                 NaN                      NaN                    NaN                        NaN                                    NaN
+transconsiddetailexrate                                                                NaN                      NaN                    NaN                        NaN                                    NaN
+netproceedspersecabs                                                                   NaN                      NaN                    NaN                        NaN                                    NaN
+discountpersecpct                                                                      NaN                      NaN                    NaN                        NaN                                    NaN
+netproceedspersecpct                                                                   NaN                      NaN                    NaN                        NaN                                    NaN
+primarysecurityflg                                                                     NaN                      NaN                    NaN                        NaN                                    NaN
+grossproceedsconsid                                                                    NaN                      NaN                    NaN                        NaN                                    NaN
+totalnetproceedsconsid                                                                 NaN                      NaN                    NaN                        NaN                                    NaN
+pctnetproceedstocompanyconsid                                                          NaN                      NaN                    NaN                        NaN                                    NaN
+netproceedstocompanyconsid                                                             NaN                      NaN                    NaN                        NaN                                    NaN
+pctnetproceedstoshrhldsconsid                                                          NaN                      NaN                    NaN                        NaN                                    NaN
+netproceedstoshrhldsconsid                                                             NaN                      NaN                    NaN                        NaN                                    NaN
+totalregamountconsid                                                                   NaN                      NaN                    NaN                        NaN                                    NaN
+principalincrement                                                                     NaN                      NaN                    NaN                        NaN                                    NaN
+shoutasofdate                                                                          NaT                      NaT                    NaT                        NaT                                    NaT
+prcminpct                                                                              NaN                      NaN                    NaN                        NaN                                    NaN
+prcmaxpct                                                                              NaN                      NaN                    NaN                        NaN                                    NaN
+expectedofferdate                                                                      NaT                      NaT                    NaT                        NaT                                    NaT
+tgtsecsubtypeidar                                                                      NaN                      NaN                    NaN                        NaN                                    NaN
+transconsiddetailcurr                                                                  NaN                      NaN                    NaN                        NaN                                    NaN
+currencyid                                                                           160.0                    160.0                  160.0                      160.0                                  160.0
+tgtcompanystatustypeid                                                                 2.0                      6.0                    1.0                        6.0                                    1.0
+tgtcompanytypeid                                                                       5.0                      5.0                    5.0                        5.0                                    5.0
+transactiontocompanyrelid                                                         471226.0                   3209.0                    NaN                        NaN                                    NaN
+transactiontocompreltypeid                                                             1.0                      1.0                    NaN                        NaN                                    NaN
+currentinvestment                                                                      NaN                     23.0                    NaN                        NaN                                    NaN
+companystatustypeid                                                                    2.0                      2.0                    NaN                        NaN                                    NaN
+companytypeid                                                                          5.0                      2.0                    NaN                        NaN                                    NaN
+transactiontoprimaryfeatureid                                                     665456.0                      NaN                    NaN                        NaN                                    NaN
+transstakeid                                                                           1.0                      NaN                    NaN                        NaN                                    NaN
+accountingmethodid                                                                     4.0                      NaN                    NaN                        NaN                                    NaN
+dealattitudeid                                                                         3.0                      NaN                    NaN                        NaN                                    NaN
+dealapproachid                                                                         2.0                      NaN                    NaN                        NaN                                    NaN
+diannounceddate                                                        2006-09-21 00:00:00                      NaT                    NaT                        NaT                                    NaT
+diclosingdate                                                          2006-09-21 00:00:00                      NaT                    NaT                        NaT                                    NaT
+canceleddate                                                                           NaT                      NaT                    NaT                        NaT                                    NaT
+relcompanytype                                                             Private Company  Private Investment Firm                                                                                         
+
+--- 数值变量描述统计（全量数据）---
+                                 count      mean       std       min       max
+transactionid                  4661602 7.515e+08 7.381e+08 4.495e+05 2.147e+09
+transactionidtypeid            4661602     3.579     3.909         1        15
+tgtcompanyid                   4661602 4.028e+08 5.816e+08 1.851e+04 2.137e+09
+transtgttradingitem             369004 1.634e+08 3.465e+08 2.586e+06 2.012e+09
+relcompanyid                   3134820 2.177e+08  4.03e+08 1.849e+04 2.137e+09
+companyreltypeid               3134820     5.204     7.444         1        43
+companyrelid                   3409899 7.305e+08 7.435e+08 3.816e+06 2.147e+09
+statusid                       4661578     2.456     2.026         1        15
+transactionsize                3145582     7,519 6.636e+05      -912 9.814e+08
+totalinvestment                 333857     5,015 9.605e+05         0  4.66e+08
+leadinvestorflag               3409899   0.04872    0.2153         0         1
+percentacquired                1685309     112.3 2.722e+04         0 3.304e+07
+percentownership                866017     84.46     30.03         0       100
+transactionprimaryfeatureid    2035268     1.152     1.075         1        24
+buybackrenewal                  109652 0.0008025   0.02832         0         1
+specialcommitteeflg              63755    0.5138    0.4998         0         1
+transaquirtradingitem           631911 1.821e+08 3.841e+08 2.586e+06 2.012e+09
+transannkeydevid               1021050 5.935e+08 6.722e+08 1.746e+05 2.147e+09
+transcanceledkeydevid          1860374 6.086e+08 6.642e+08 1.841e+06 2.147e+09
+transchangeincontrol           2030311     1.193    0.3943         1         2
+transcondresponseid             246317      3.66     4.329         1        41
+currencyid                     4661602     111.8     57.59         1       544
+tgtcompanystatustypeid         4661010     2.399     2.659         1        19
+tgtcompanytypeid               4661010     4.693     1.279         1        23
+transactiontocompanyrelid      3409899 2.383e+06 1.199e+06     3,209 4.378e+06
+transactiontocompreltypeid     3409899     1.388    0.6129         1         5
+currentinvestment               267159  6.32e+04 1.053e+07         0   3.5e+09
+companystatustypeid            3134820     1.999     2.534         1        19
+companytypeid                  3134820     4.413     2.649         1        23
+transactiontoprimaryfeatureid  2035268  8.26e+06 3.303e+06 1.252e+04 1.189e+07
+transstakeid                   2030266     1.202     0.402         1         3
+accountingmethodid             1920530     2.403    0.8024         2         4
+dealattitudeid                 1920528         3   0.03326         1         4
+dealapproachid                 1920532     1.902    0.2975         1         2
+  全部缺失的数值变量 (63 个): tgtinstanceid, transsizeusd, _tema001, tgtsecexar, tgtsecsymboltypear, pctsoughtflag, cshequivpertgtsharunitfxd, considexchratiofixedflg, couponttype, couponrate, overallotmentamt, overallotmentexamt, overallotmentshrs, overallotmentshrsex, price, pricepct, pricemax, pricemin, primaryshares, principalamount, proceeds, netproceeds, netproceedstocompany, netproceedstoshareholders, proceedsincloverallotment, proceedsincloverallotmentex, secondaryshares, securitiesoffered, shoutpreoffer, shoutoffred, spread, eqtypuboffr1dayretpct, eqtypuboffr1dayprc, tottakedowns, eqtypuboffr1wkretpct, totunderwritercomppct, eqtypuboffr1wkprc, eqtypuboffr1monretpct, eqtypuboffr1monprc, eqtypuboffr3monretpct, eqtypuboffr3monprc, eqtypuboffr6monretpct, eqtypuboffr6monprc, eqtypuboffr1yrretpct, eqtypuboffr1yrprc, discountpersecurityabs, transconsiddetailexrate, netproceedspersecabs, discountpersecpct, netproceedspersecpct, primarysecurityflg, grossproceedsconsid, totalnetproceedsconsid, pctnetproceedstocompanyconsid, netproceedstocompanyconsid, pctnetproceedstoshrhldsconsid, netproceedstoshrhldsconsid, totalregamountconsid, principalincrement, prcminpct, prcmaxpct, tgtsecsubtypeidar, transconsiddetailcurr
+
+--- 日期变量范围 ---
+  announceddate                    2002-01-01 ~ 2026-07-25   (非缺失 4,661,602)
+  lateststatusdatetime             1990-12-31 ~ 2026-07-24   (非缺失 2,034,447)
+  closingdate                      1990-12-31 ~ 2026-07-24   (非缺失 3,906,114)
+  effectivedate                    1998-12-31 ~ 2026-07-22   (非缺失 76,768)
+  expireddate                      2002-09-30 ~ 2026-07-24   (非缺失 70,770)
+  expregexpirationdate             全部缺失
+  suspendeddate                    2002-09-30 ~ 2026-07-16   (非缺失 580)
+  regfileddate                     全部缺失
+  regeffectivedate                 1994-04-15 ~ 2005-10-03   (非缺失 541)
+  loidate                          2001-09-20 ~ 2026-07-23   (非缺失 133,232)
+  bidmadedate                      2001-06-29 ~ 2026-07-24   (非缺失 56,324)
+  definitiveagreementdate          1990-12-31 ~ 2026-07-24   (非缺失 1,913,800)
+  periodenddate                    1994-12-31 ~ 2026-07-01   (非缺失 280,770)
+  filedenddate                     1990-01-01 ~ 2026-07-24   (非缺失 277,654)
+  offrcshprcperacqsharedate        全部缺失
+  maturitydate                     全部缺失
+  overallotmentexdate              全部缺失
+  repurchaseasofdate               2002-01-15 ~ 2026-07-24   (非缺失 96,582)
+  curcalccashpriceperacqshrdate    全部缺失
+  shoutasofdate                    全部缺失
+  expectedofferdate                全部缺失
+  diannounceddate                  2001-05-21 ~ 2026-07-24   (非缺失 2,035,260)
+  diclosingdate                    1990-12-31 ~ 2026-07-24   (非缺失 1,678,038)
+  canceleddate                     2002-01-16 ~ 2026-07-24   (非缺失 124,940)
+
+--- 字符串变量取值分布（仅限取值 ≤ 30 种的变量）---
+
+  [transactiontype] (transactiontype) Transaction Type
+       1,921,479  41.22%  Merger/Acquisition
+       1,512,043  32.44%  Private Placement
+         664,912  14.26%  Public Offering
+         198,814   4.26%  Shelf Registration
+         143,646   3.08%  Bankruptcy
+         109,744   2.35%  Buyback
+         106,919   2.29%  Fund Raising
+           4,045   0.09%  Spin-Off/Split-Off
+
+  [tgtcompanystatus] (tgtcompanystatus) Target Company Status
+       2,417,916  51.87%  Operating
+       1,400,501  30.04%  Operating Subsidiary
+         545,374  11.70%  Acquired
+         103,681   2.22%  Out of Business
+          46,751   1.00%  Liquidating
+          42,932   0.92%  Final Close
+          39,477   0.85%  Reorganizing
+          32,166   0.69%  First Close
+          16,249   0.35%  Fully Invested
+           7,184   0.15%  Fully Liquidated
+           6,967   0.15%  Launched
+           1,169   0.03%  Secondary Close
+             404   0.01%  Withdrawn
+             216   0.00%  No Longer Investing
+              22   0.00%  Non-Operating Shell Company
+               1   0.00%  Pre-Event Profile
+
+  [tgtcompanytype] (tgtcompanytype) Target Company Type
+       3,107,034  66.65%  Private Company
+         802,478  17.21%  Public Company
+         537,315  11.53%  Assets/Products
+         126,168   2.71%  Private Fund
+          47,009   1.01%  Private Investment Firm
+          24,081   0.52%  Public Investment Firm
+           6,664   0.14%  Public Fund
+           3,131   0.07%  Educational Institution
+           2,232   0.05%  Government Institution
+           2,015   0.04%  Foundation/Charitable Institution
+           1,218   0.03%  Corporate Investment Arm
+             734   0.02%  Financial Service Investment Arm
+             564   0.01%  Trade Association
+             229   0.00%  Religious Institution
+              86   0.00%  Arts Institution
+              45   0.00%  Labor Union
+               7   0.00%  Fund Family
+
+  [transstake] (transstake) Transaction Stake
+       1,620,529  34.76%  Yes
+         409,313   8.78%  No
+             424   0.01%  Unk
+
+  [relcompanystatus] (relcompanystatus) Related Company Status
+       2,125,186  45.59%  Operating
+         689,407  14.79%  Operating Subsidiary
+          78,676   1.69%  Acquired
+          57,093   1.22%  Out of Business
+          52,458   1.13%  Final Close
+          38,664   0.83%  First Close
+          37,786   0.81%  Fully Invested
+          21,257   0.46%  Fully Liquidated
+          11,676   0.25%  Reorganizing
+          11,360   0.24%  Liquidating
+           8,490   0.18%  No Longer Investing
+           2,060   0.04%  Secondary Close
+             440   0.01%  Launched
+             234   0.01%  Withdrawn
+              33   0.00%  Non-Operating Shell Company
+
+  [compreltype] (compreltype) Company Relation Type
+       1,043,776  22.39%  Current Investment
+         756,319  16.22%  Prior Investment
+         463,865   9.95%  Current Subsidiary/Operating Unit
+         343,127   7.36%  Prior Subsidiary/Operating Unit
+         235,086   5.04%  Merged Entity
+          92,404   1.98%  Prior Lender
+          57,023   1.22%  Cancelled Acquisition/Investment
+          56,810   1.22%  Current Lender
+          39,041   0.84%  Current Fund Investor
+          35,629   0.76%  Pending Acquisition/Investment
+           8,493   0.18%  Prior Fund Investor
+           1,570   0.03%  Current Investment Arm
+           1,025   0.02%  Prior Investment Arm
+             356   0.01%  Pending Lender
+             119   0.00%  Cancelled Fund Investor
+              63   0.00%  Current Fund Sponsor
+              35   0.00%  Cancelled Lender
+              26   0.00%  Current Affiliated Government Institution
+              16   0.00%  Prior Fund Sponsor
+               8   0.00%  Current Fund Investment Advisor
+               7   0.00%  Prior Legal
+               6   0.00%  Prior Fund Investment Advisor
+               5   0.00%  Prior Affiliated Government Institution
+               4   0.00%  Current Affiliate
+               4   0.00%  Current Index Provider
+               3   0.00%  Prior Affiliate
+
+  [compreltotrans] (compreltotrans) Company Relation to Transaction
+       2,321,020  49.79%  Investor / Buyer
+         854,417  18.33%  Seller / Distributing Company
+         234,242   5.02%  Lender/Creditor
+             220   0.00%  Indirect Particpant
+
+  [lateststatus] (lateststatus) Latest Status
+       1,677,546  35.99%  Closed
+         124,939   2.68%  Cancelled
+          83,864   1.80%  Announced
+          76,767   1.65%  Effective
+          70,764   1.52%  Expired
+             580   0.01%  Suspended
+
+  [primaryfeaturename] (primaryfeaturename) Transaction Primary Feature Name
+       1,921,479  41.22%  Acquisition of Equity Stake
+         109,744   2.35%  Buyback of Equity Securities
+           3,956   0.08%  Spin-Off
+              89   0.00%  Split-Off
+
+  [dealapproach] (dealapproach) Deal Approach
+       1,732,010  37.15%  Unsolicited
+         188,522   4.04%  Solicited
+
+  [dealattitude] (dealattitude) Deal Attitude
+       1,918,406  41.15%  Friendly
+           1,270   0.03%  Hostile
+             851   0.02%  Friendly to Hostile
+               1   0.00%  N/A
+
+  [accountingmethod] (accountingmethod) Accounting Method
+       1,533,146  32.89%  Acquisition
+         387,220   8.31%  Purchase
+             164   0.00%  Pooling of Interests
+
+  [relcompanytype] (relcompanytype) Related Company Type
+       1,250,664  26.83%  Private Company
+         990,691  21.25%  Private Investment Firm
+         399,419   8.57%  Public Company
+         227,861   4.89%  Private Fund
+          83,275   1.79%  Corporate Investment Arm
+          64,175   1.38%  Public Investment Firm
+          60,454   1.30%  Financial Service Investment Arm
+          30,403   0.65%  Public Fund
+          14,795   0.32%  Government Institution
+           7,621   0.16%  Foundation/Charitable Institution
+           3,048   0.07%  Educational Institution
+           1,389   0.03%  Trade Association
+             461   0.01%  Religious Institution
+             253   0.01%  Assets/Products
+             208   0.00%  Labor Union
+              83   0.00%  Arts Institution
+              20   0.00%  Fund Family
