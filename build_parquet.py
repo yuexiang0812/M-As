@@ -286,6 +286,7 @@ def main():
         size = sum(f.stat().st_size for f in ([target] if target.is_file() else target.glob("*.parquet")))
         catalog.loc[name, ["path", "rows", "columns", "size_mb", "key", "source", "description"]] = [
             target.relative_to(out).as_posix(), rows, cols, round(size / 1e6, 1), key, source, desc]
+        catalog[["rows", "columns"]] = catalog[["rows", "columns"]].astype("int64")
         catalog.rename_axis("table").to_csv(catalog_path)
 
     print("\n" + catalog.rename_axis("table").to_string())

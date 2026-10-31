@@ -1,0 +1,13 @@
+table,path,rows,columns,size_mb,key,source,description
+tnic3_hhi,tnic3_hhi.parquet,188422,4,2.8,"gvkey, year",Hoberg-Phillips,TNIC-3 行业集中度 (HHI) 与总相似度
+fluidity,fluidity.parquet,182963,3,2.0,"gvkey, year",Hoberg-Phillips,产品市场流动性 (product market fluidity)
+tnic3,tnic3.parquet,27161830,4,76.7,"year, gvkey1, gvkey2",Hoberg-Phillips,TNIC-3 行业同行配对及相似度得分
+comp_funda,comp_funda.parquet,327906,38,20.6,"gvkey, datadate",WRDS Compustat,Compustat 年度基本面
+ccm_link,ccm_link.parquet,32824,48,5.1,"gvkey, lpermno, linkdt",WRDS CCM,Compustat-CRSP 链接表（主要链接类型）
+ccm_link_all,ccm_link_all.parquet,110124,48,9.5,"gvkey, lpermno, linkdt",WRDS CCM,Compustat-CRSP 链接表（全部链接类型）
+crsp_stocknames,crsp_stocknames.parquet,40518,36,3.3,"permno, secinfostartdt",WRDS CRSP,CRSP 证券头信息
+crsp_msf,crsp_msf.parquet,2528440,34,6.3,"permno, mthcaldt",WRDS CRSP,CRSP 月度股票文件
+wrds_gvkey_cik_link,wrds_gvkey_cik_link.parquet,34294,19,1.5,"gvkey, cik",WRDS SEC Analytics,历史 GVKEY-CIK 对照表
+cik_gvkey,cik_gvkey.parquet,1003087,27,19.6,"cik, gvkey",Wenzhi Ding Std_Security_Code,CIK-GVKEY 对照表（含 No Link 记录）
+tnic_all,tnic_all,1024958418,5,2502.0,"year, gvkey1, gvkey2",Hoberg-Phillips,TNIC 全部配对（未设阈值），每年一个文件
+ciq_transactions,ciq_transactions.parquet,4661602,161,675.4,"transactionid, companyrelid",S&P Capital IQ,Capital IQ 交易数据（并购、融资等）

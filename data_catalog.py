@@ -45,7 +45,9 @@ def path_of(name: str, root=None) -> Path:
 
 def load(name: str, columns=None, filters=None, root=None) -> pd.DataFrame:
     """读取一张表为 pandas DataFrame。filters 使用 pyarrow 语法，如 [("year", ">=", 2010)]。"""
-    return pd.read_parquet(path_of(name, root), columns=columns, filters=filters)
+    # numpy_nullable: 有缺失值的整数列（如 gvkey、relcompanyid）保持为整数 Int64，而不是变成浮点数
+    return pd.read_parquet(path_of(name, root), columns=columns, filters=filters,
+                           dtype_backend="numpy_nullable")
 
 
 def schema(name: str, root=None) -> pd.DataFrame:
