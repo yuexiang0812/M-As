@@ -1,0 +1,4 @@
+*.zip
+*.dta
+__MACOSX/
+__pycache__/
