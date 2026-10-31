@@ -5,3 +5,6 @@ __pycache__/
 folder_data.zip
 folder_data.zip.part
 dropbox_dataset/
+data_parquet/
+dropbox_manifest.csv
+dropbox_nested_zip_manifest.csv

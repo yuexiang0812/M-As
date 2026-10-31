@@ -113,7 +113,9 @@ def extract(zip_path: Path, out_dir: Path) -> None:
         free = shutil.disk_usage(root).free
         print(f"[解压] 压缩包内 {len(infos):,} 个条目，解压后共 {human(need)}；磁盘剩余 {human(free)}")
         for i in infos:  # 防止 zip 路径穿越 (zip slip)
-            if not (root / i.filename).resolve().is_relative_to(root):
+            # Dropbox 打包时会带一个名为 "/" 的根目录条目；zipfile 解压时本身会去掉开头的 "/"，这里同样处理
+            name = i.filename.lstrip("/")
+            if name and not (root / name).resolve().is_relative_to(root):
                 raise RuntimeError(f"压缩包中存在不安全的路径: {i.filename}")
         if need > free * 0.95:
             raise RuntimeError("磁盘空间不足以完整解压，请清理空间或换到更大的磁盘。")
@@ -153,8 +155,8 @@ def zip_inventory(zip_path: Path) -> pd.DataFrame:
     rows = []
     with zipfile.ZipFile(zip_path) as zf:
         for i in zf.infolist():
-            rel = Path(i.filename)
-            if i.is_dir() or rel.name in JUNK or "__MACOSX" in rel.parts:
+            rel = Path(i.filename.lstrip("/"))
+            if i.is_dir() or not i.filename.strip("/") or rel.name in JUNK or "__MACOSX" in rel.parts:
                 continue
             rows.append({
                 "path": rel.as_posix(),
@@ -164,6 +166,30 @@ def zip_inventory(zip_path: Path) -> pd.DataFrame:
                 "size_bytes": i.file_size,
             })
     return pd.DataFrame(rows).sort_values("path", ignore_index=True)
+
+
+def nested_zip_inventory(out_dir: Path, df: pd.DataFrame) -> pd.DataFrame:
+    """列出解压后目录中嵌套 zip 的内容（不解压，避免占用大量磁盘）。"""
+    rows = []
+    for rel in df.loc[df["ext"] == ".zip", "path"]:
+        with zipfile.ZipFile(out_dir / rel) as zf:
+            for i in zf.infolist():
+                if i.is_dir() or "__MACOSX" in i.filename:
+                    continue
+                rows.append({"zip": rel, "member": i.filename, "ext": ext_of(Path(i.filename)),
+                             "compressed": i.compress_size, "size_bytes": i.file_size})
+    return pd.DataFrame(rows)
+
+
+def report_nested(nz: pd.DataFrame) -> None:
+    if nz.empty:
+        return
+    print("\n--- 嵌套 zip 内容（未解压）---")
+    for z, g in nz.groupby("zip"):
+        counts = ", ".join(f"{e} ×{n}" for e, n in g["ext"].value_counts().items())
+        print(f"  {z}: {len(g)} 个文件, 解压后 {human(g['size_bytes'].sum())}  [{counts}]")
+        for _, r in g.iterrows():
+            print(f"    {human(r['size_bytes']):>12}  {r['member']}")
 
 
 def report(df: pd.DataFrame) -> None:
@@ -204,6 +230,10 @@ def main():
     df.to_csv(cwd / MANIFEST, index=False, encoding="utf-8-sig")
     print(f"\n[清单] 已保存: {cwd / MANIFEST}")
     report(df)
+    if out_dir.exists() and (df["ext"] == ".zip").any() and (out_dir / df.loc[df["ext"] == ".zip", "path"].iloc[0]).exists():
+        nz = nested_zip_inventory(out_dir, df)
+        nz.to_csv(cwd / "dropbox_nested_zip_manifest.csv", index=False, encoding="utf-8-sig")
+        report_nested(nz)
 
 
 if __name__ == "__main__":
