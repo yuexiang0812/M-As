@@ -2,3 +2,6 @@
 *.dta
 __MACOSX/
 __pycache__/
+folder_data.zip
+folder_data.zip.part
+dropbox_dataset/
