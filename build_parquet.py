@@ -9,6 +9,7 @@
 输入:
     dropbox_dataset/                  fetch_folder.py 解压出的文件夹（原样保留，不修改）
     rb5xgkozvjtmwrft.dta.zip          process_data.py 下载的 Capital IQ 交易数据（不需要解压）
+    z3icmcdmzzsnaec9.dta.zip          fetch_ciq_symbols.py 下载的 Capital IQ 代码对照表（不需要解压）
 输出:
     data_parquet/<表名>.parquet       每张表一个文件；大表为目录（按年份分文件）
     data_parquet/catalog.csv          表清单：表名、路径、行数、列数、主键、来源、说明
@@ -178,14 +179,18 @@ def build_tnic_all(src: Path, out: Path) -> Path:
     return d
 
 
-def build_ciq(ciq_zip: Path, out: Path, chunk_rows: int = 50_000) -> Path:
-    """Capital IQ 43 GB 的 .dta 直接从 zip 中分块读取并写入 parquet。"""
+def build_stata_zip(zip_path: Path, out: Path, name: str, chunk_rows: int = 50_000) -> Path:
+    """把 zip 中的大 .dta 分块读取并写成一个 parquet 文件（不需要解压）。
+
+    字符串空值 -> 缺失；以 id 结尾的浮点列 -> Int64；*flag* 列 -> Int8；
+    Stata 变量标签写入 parquet 元数据，并另存为 <name>_labels.csv。
+    """
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from process_data import ZipStream  # 复用大块读取较快的 zip 流包装
 
-    target = out / "ciq_transactions.parquet"
+    target = out / f"{name}.parquet"
     tmp = target.with_suffix(".parquet.part")
-    zf = zipfile.ZipFile(ciq_zip)
+    zf = zipfile.ZipFile(zip_path)
     member = next(n for n in zf.namelist() if n.lower().endswith(".dta"))
     writer, schema, n, t0 = None, None, 0, time.time()
     with ZipStream(zf.open(member)) as fh, pd.read_stata(fh, chunksize=chunk_rows) as reader:
@@ -198,6 +203,8 @@ def build_ciq(ciq_zip: Path, out: Path, chunk_rows: int = 50_000) -> Path:
                     chunk[c] = s.astype("string").replace("", pd.NA)
                 elif s.dtype == "float64" and (c.endswith("id") or c.endswith("tradingitem")):
                     chunk[c] = s.astype("Int64")
+                elif s.dtype == "float64" and "flag" in c:
+                    chunk[c] = s.astype("Int8")
                 elif pd.api.types.is_datetime64_any_dtype(s):
                     chunk[c] = s.astype("datetime64[s]")
             table = pa.Table.from_pandas(chunk, preserve_index=False, schema=schema)
@@ -208,17 +215,30 @@ def build_ciq(ciq_zip: Path, out: Path, chunk_rows: int = 50_000) -> Path:
                 writer = pq.ParquetWriter(tmp, schema, compression=COMPRESSION)
             writer.write_table(table)
             n += len(chunk)
-            if (n // chunk_rows) % 10 == 0 or n == nobs:
+            if (n // chunk_rows) % 20 == 0 or n == nobs:
                 print(f"    {n:,} / {nobs:,} 行 ({n / nobs:.0%})，{time.time() - t0:,.0f} 秒", flush=True)
     writer.close()
     tmp.replace(target)
     pd.Series(labels, name="label").rename_axis("variable").to_csv(
-        out / "ciq_transactions_labels.csv", encoding="utf-8-sig")
+        out / f"{name}_labels.csv", encoding="utf-8-sig")
     return target
 
 
+def build_ciq_gvkey(out: Path) -> Path:
+    """从 Capital IQ 代码对照表中提取 companyid <-> gvkey（带有效期）。"""
+    sym = pd.read_parquet(out / "ciq_symbols.parquet", filters=[("symboltypecat", "==", "gvkey")],
+                          dtype_backend="numpy_nullable")
+    df = sym[["companyid", "companyname", "symbolvalue", "symboltypename", "startdate", "enddate",
+              "activeflag", "objecttypename", "objectid"]].rename(columns={"symbolvalue": "gvkey_str"})
+    df.insert(1, "gvkey", pd.to_numeric(df["gvkey_str"], errors="coerce").astype("Int32"))
+    df = df.drop_duplicates().sort_values(["companyid", "startdate"], ignore_index=True)
+    p = out / "ciq_gvkey.parquet"
+    write(df, p)
+    return p
+
+
 # 表名 -> (构建函数, 主键, 来源, 说明)
-def tables(src: Path, out: Path, ciq_zip: Path):
+def tables(src: Path, out: Path, ciq_zip: Path, sym_zip: Path):
     W = "wrds/"
     return {
         "tnic3": (lambda: build_simple(src, out, "tnic3", "tnic3/tnic3_data.txt", "\t"),
@@ -243,7 +263,13 @@ def tables(src: Path, out: Path, ciq_zip: Path):
                                 "gvkey, cik", "WRDS SEC Analytics", "历史 GVKEY-CIK 对照表"),
         "cik_gvkey": (lambda: build_cik_gvkey(src, out),
                       "cik, gvkey", "Wenzhi Ding Std_Security_Code", "CIK-GVKEY 对照表（含 No Link 记录）"),
-        "ciq_transactions": (lambda: build_ciq(ciq_zip, out),
+        "ciq_symbols": (lambda: build_stata_zip(sym_zip, out, "ciq_symbols", chunk_rows=200_000),
+                        "companyid, symbolid", "S&P Capital IQ (WRDS)",
+                        "Capital IQ 代码对照表：companyid 与 gvkey/CIK/CUSIP/ISIN/ticker 等，含有效期"),
+        "ciq_gvkey": (lambda: build_ciq_gvkey(out),
+                      "companyid, gvkey, startdate", "S&P Capital IQ (WRDS)",
+                      "Capital IQ companyid 与 Compustat gvkey 对照（取自 ciq_symbols）"),
+        "ciq_transactions": (lambda: build_stata_zip(ciq_zip, out, "ciq_transactions"),
                              "transactionid, companyrelid", "S&P Capital IQ", "Capital IQ 交易数据（并购、融资等）"),
     }
 
@@ -260,14 +286,15 @@ def main():
     ap.add_argument("--ciq-zip", default="rb5xgkozvjtmwrft.dta.zip", help="Capital IQ 数据 zip")
     ap.add_argument("--out", default="data_parquet", help="输出目录")
     ap.add_argument("--only", nargs="*", help="只构建这些表")
-    ap.add_argument("--skip-ciq", action="store_true", help="跳过 Capital IQ 数据")
+    ap.add_argument("--ciq-symbols-zip", default="z3icmcdmzzsnaec9.dta.zip", help="Capital IQ 代码对照表 zip")
+    ap.add_argument("--skip-ciq", action="store_true", help="跳过 Capital IQ 数据（交易数据和代码对照表）")
     ap.add_argument("--force", action="store_true", help="已存在的输出也重新生成")
     args = ap.parse_args()
 
-    src, out, ciq_zip = Path(args.src), Path(args.out), Path(args.ciq_zip)
+    src, out, ciq_zip, sym_zip = Path(args.src), Path(args.out), Path(args.ciq_zip), Path(args.ciq_symbols_zip)
     out.mkdir(parents=True, exist_ok=True)
-    spec = tables(src, out, ciq_zip)
-    names = args.only or [n for n in spec if not (args.skip_ciq and n == "ciq_transactions")]
+    spec = tables(src, out, ciq_zip, sym_zip)
+    names = args.only or [n for n in spec if not (args.skip_ciq and n.startswith("ciq_"))]
 
     catalog_path = out / "catalog.csv"
     catalog = pd.read_csv(catalog_path).set_index("table") if catalog_path.exists() else pd.DataFrame()

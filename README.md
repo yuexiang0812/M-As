@@ -5,6 +5,7 @@
 ```bash
 python process_data.py     # 下载 Capital IQ 交易数据 (rb5xgkozvjtmwrft.dta.zip, 1.1 GB；解压后 43 GB)
 python fetch_folder.py     # 下载 Dropbox 文件夹 -> folder_data.zip (5.7 GB)，解压到 dropbox_dataset/，生成文件清单
+python fetch_ciq_symbols.py  # 下载 Capital IQ 代码对照表 (z3icmcdmzzsnaec9.dta.zip, 0.6 GB；解压后 16 GB)
 python build_parquet.py    # 把所有表格数据统一转成 Parquet -> data_parquet/ (约 3.1 GB)
 ```
 
@@ -41,6 +42,8 @@ con.sql("SELECT year, count(*) FROM tnic_all GROUP BY year ORDER BY year").df()
 | 表 | 主键 | 来源 |
 |---|---|---|
 | `ciq_transactions` | transactionid, companyrelid | S&P Capital IQ |
+| `ciq_symbols` | companyid, symbolid | Capital IQ 代码对照表（gvkey/CIK/CUSIP/ISIN/ticker，含有效期） |
+| `ciq_gvkey` | companyid, gvkey, startdate | 由 `ciq_symbols` 提取的 companyid ↔ gvkey |
 | `tnic3`, `tnic_all`（按年分文件） | year, gvkey1, gvkey2 | Hoberg-Phillips |
 | `tnic3_hhi`, `fluidity` | gvkey, year | Hoberg-Phillips |
 | `comp_funda` | gvkey, datadate | Compustat |
@@ -48,5 +51,5 @@ con.sql("SELECT year, count(*) FROM tnic_all GROUP BY year ORDER BY year").df()
 | `crsp_stocknames`, `crsp_msf` | permno | CRSP |
 | `wrds_gvkey_cik_link`, `cik_gvkey` | gvkey, cik | WRDS SEC Analytics / Std_Security_Code |
 
-注意：`crsp_msf`（Monthly Stock File）只有证券头信息，没有收益率、价格、股数。Capital IQ 数据没有 gvkey，
-需要 WRDS 的 `ciq.wrds_gvkey`（companyid ↔ gvkey）才能和其他表合并。
+注意：`crsp_msf`（Monthly Stock File）只有证券头信息，没有收益率、价格、股数。Capital IQ 交易数据本身没有 gvkey，
+通过 `ciq_gvkey`（companyid ↔ gvkey，注意有效期 startdate/enddate）与其他表合并。
