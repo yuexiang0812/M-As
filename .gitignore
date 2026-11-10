@@ -8,3 +8,4 @@ dropbox_dataset/
 data_parquet/
 dropbox_manifest.csv
 dropbox_nested_zip_manifest.csv
+rival_stata/
