@@ -8,13 +8,13 @@
 
 ## 如何生成
 
-在存放 `data_parquet/` 的目录下运行（先跑完 README 里的前四个脚本）：
+在项目根目录下运行（先按 README 准备好 `raw/`，并跑完 `build_parquet.py`）：
 
 ```bash
-python build_rival_events.py
+python code/python/build_rival_events.py
 ```
 
-全部五个阶段大约需要 7 分钟。输出：
+全部五个阶段大约需要 10 分钟。也可以用 Stata 从原始数据重新构建全部数据集，见 `code/stata/README.md`。输出：
 
 | 文件 | 内容 | 行数 |
 |---|---|---|
@@ -92,16 +92,23 @@ python build_rival_events.py
 |---|---|---|
 | `ma_any` | 范围内的对手被收购，买方不限 | 2002– |
 | `ma_strat` | 同上，且买方是经营性公司（排除纯财务投资者） | 2002– |
+| `ma_fin` | 同上，但买方是纯财务投资者（对照：对手换了所有者但没有消失） | 2002– |
 | `ma_sic` | 同上，且买方与目标同属 SIC 三位行业 | 2002– |
 | `ma_hor` | 同上，且买方与目标互为 TNIC-3 同行 | 2002– |
-| **`ma_riv`** | **目标和买方都在 focal 的范围内**（两个对手合并，严格口径） | 2002– |
+| `ma_rivt` | 同上，且买方是 focal 的 TNIC-3 同行（任意排名） | 2002– |
+| `ma_riv50` | 同上，且买方在 focal 的前 50 名对手里 | 2002– |
+| **`ma_riv`** | **目标和买方都在 focal 的同一范围内**（两个对手合并，严格口径） | 2002– |
 | `mc_any` | 安慰剂：范围内的对手被宣布收购，但交易取消 | 2002– |
-| `mc_riv` | 安慰剂：被取消的对手间收购 | 2002– |
+| `mc_rivt` | 安慰剂：对应 `ma_rivt` 的取消交易 | 2002– |
+| `mc_riv50` | 安慰剂：对应 `ma_riv50` 的取消交易 | 2002– |
+| `mc_riv` | 安慰剂：被取消的对手间收购（对应 `ma_riv`） | 2002– |
 | `bk` | 范围内的对手申请破产 | 2002– |
 | `mx` | 范围内的对手因并购退市（没有买方信息） | 1989– |
 | `dx` | 范围内的对手因困境退市 | 1989– |
 
-所有并购口径都**排除 focal 公司自己是买方的交易**（那是 focal 自己的选择）。从 `ma_any` 到 `ma_riv` 越来越严格。`ma_riv` 没有 `k1` 范围（目标和买方不可能同时排第一）。
+所有并购口径都**排除 focal 公司自己是买方的交易**（那是 focal 自己的选择）。`ma_riv` 和 `mc_riv` 没有 `k1`、`k1t` 两个范围（目标和买方不可能同时排第一）。
+
+几种口径的关系：严格口径 `ma_riv` 要求买方与目标在同一范围内；`ma_riv50`、`ma_rivt` 只放宽对买方的要求，机制不变（仍是 focal 的两个对手合并）；`ma_hor`、`ma_sic` 不要求买方是 focal 的对手，只要求买方与目标是同行（focal 的对手被它自己的竞争者吸收）；`ma_strat`、`ma_any` 最宽；`ma_fin` 是对照（对手被财务投资者买下后通常照常经营）。
 
 ## 面板变量
 
@@ -116,7 +123,7 @@ python build_rival_events.py
 
 ## 各口径的处理频率
 
-按完成日、财年对齐（`ev_fis`），从数据覆盖的第一年到 2023 年。"干净事件"指同一公司前后 3 年内没有别的事件年份。全部 146 个 口径 × 范围 的数字在 [rival_summary_treatment.csv](rival_summary_treatment.csv)，各类事件的逐年数量在 [rival_summary_events_by_year.csv](rival_summary_events_by_year.csv)。
+按完成日、财年对齐（`ev_fis`），从数据覆盖的第一年到 2023 年。"干净事件"指同一公司前后 3 年内没有别的事件年份。全部 221 个 口径 × 范围 的数字在 [rival_summary_treatment.csv](rival_summary_treatment.csv)，各类事件的逐年数量在 [rival_summary_events_by_year.csv](rival_summary_events_by_year.csv)。
 
 | 口径 | 范围 | 每年受处理的公司比例 | 曾受处理的公司 | 其中制造业 | 干净事件 |
 |---|---|---|---|---|---|
@@ -126,13 +133,21 @@ python build_rival_events.py
 | `ma_riv` | `k20` | 8.9% | 4,344 | 1,458 | 3,840 |
 | `ma_riv` | `k20t` | 7.3% | 3,593 | 1,028 | 3,103 |
 | `ma_riv` | `tnic3` | 40.0% | 6,972 | 2,575 | 1,596 |
+| `ma_riv50` | `k10` | 8.1% | 4,281 | 1,432 | 3,910 |
+| `ma_riv50` | `k10t` | 7.4% | 3,872 | 1,192 | 3,479 |
+| `ma_rivt` | `k10t` | 11.4% | 4,675 | 1,596 | 3,322 |
+| `ma_hor` | `k5t` | 8.0% | 4,309 | 1,463 | 3,856 |
 | `ma_hor` | `k10t` | 14.6% | 5,684 | 2,003 | 3,953 |
+| `ma_sic` | `k5t` | 8.4% | 4,557 | 1,758 | 3,923 |
 | `ma_sic` | `k10t` | 15.1% | 5,882 | 2,246 | 3,915 |
+| `ma_strat` | `k3t` | 9.6% | 5,225 | 2,080 | 4,627 |
 | `ma_any` | `k1` | 4.4% | 3,232 | 1,210 | 3,222 |
 | `ma_any` | `k3` | 12.4% | 6,159 | 2,389 | 5,274 |
 | `ma_any` | `k5` | 19.7% | 7,444 | 2,918 | 4,954 |
 | `ma_any` | `k10` | 34.6% | 8,741 | 3,465 | 3,029 |
+| `ma_fin` | `k10t` | 5.3% | 2,869 | 642 | 2,496 |
 | `mc_any` | `k10t` | 4.8% | 3,356 | 1,090 | 3,301 |
+| `mc_riv50` | `k10t` | 0.9% | 798 | 308 | 798 |
 | `mc_riv` | `k20` | 1.1% | 900 | 347 | 902 |
 | `bk` | `k10t` | 5.7% | 3,485 | 1,389 | 3,077 |
 | `dx` | `k10t` | 10.8% | 9,329 | 3,488 | 7,258 |
@@ -156,7 +171,7 @@ python build_rival_events.py
 | `sale_sh` | 被收购对手的销售额占"focal + 范围内全部对手"销售额的比例 |
 | `dhhi` | 模拟的 HHI 变化 = 2 × 目标份额 × 买方份额（只在买方也在范围内时计算） |
 | `relsize_max` | 被收购对手相对 focal 的最大规模（销售额之比） |
-| `deal_value` | 交易金额合计（百万美元） |
+| `deal_value` | 交易金额合计（百万；币种见事件表的 `currency`，99% 为美元） |
 
 范围大时（`k50`、`k100`、`tnic3`）几乎每家公司每年都有事件，0/1 处理变量没有区分度，应改用 `sim_sh`、`sale_sh` 这类连续指标。
 
@@ -170,15 +185,15 @@ python build_rival_events.py
 - 只保留整个窗口都在数据覆盖期内的 cohort（Capital IQ 口径为 2005–2020）。
 - 列：`cohort`, `gvkey`, `year`, `rel_time`, `treated`, `post`, `n_event`, `n_obs`，以及 fluidity、HHI、行业、规模等。
 
-现成的有 `ma_riv` 的 `k10`、`k10t`、`k20`、`k20t`，以及 `mc_any_k10t`、`bk_k10t`、`dx_k10t`。其他口径用命令行生成：
+现成的 13 个：严格口径 `ma_riv` 的 `k10`、`k10t`、`k20`、`k20t`；放宽口径 `ma_riv50_k10t`、`ma_rivt_k10t`、`ma_hor_k5t`、`ma_sic_k5t`、`ma_any_k1`；对照与安慰剂 `ma_fin_k10t`、`mc_any_k10t`；破产与退出 `bk_k10t`、`dx_k10t`。其他组合用命令行生成（Python），或在 Stata 中调用 `rival_stack`（见 `code/stata/09_stacked_export.do`）：
 
 ```bash
-python rival_tools.py stack --family ma_hor --scope k10t --window 3 --out stacked_ma_hor_k10t.dta
+python code/python/rival_tools.py stack --family ma_hor --scope k10t --window 3 --out stacked_ma_hor_k10t.dta
 ```
 
 ## 用法示例
 
-Stata，stacked DID：
+Stata，stacked DID（`reghdfe` 需先安装：`ssc install ftools` 和 `ssc install reghdfe`）：
 
 ```stata
 use rival_stata/stacked_ma_riv_k10_w3.dta, clear
@@ -200,9 +215,10 @@ merge 1:1 gvkey year using rival_stata/rival_panel_ev_cal.dta, ///
 gen treat = ma_riv_k10 > 0 if !missing(ma_riv_k10)
 ```
 
-Python，自定义口径（对暴露长表的任意 SQL 筛选条件）：
+Python，自定义口径（对暴露长表的任意 SQL 筛选条件；在项目根目录下运行）：
 
 ```python
+import sys; sys.path.insert(0, "code/python")
 from rival_tools import treatment, custom_treatment, stacked, to_dta
 
 t = treatment("ma_riv", "k10")          # 现成口径，含强度指标
