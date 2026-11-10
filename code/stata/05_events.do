@@ -392,7 +392,8 @@ save "$BUILD/stage/buyers0.dta", replace
 *   已完成：主交易及其完全重复的记录（买方合并到一起）
 *   已取消、待定：交易本身
 *   退市记录中的并购退出：对应的 Capital IQ 交易（用于识别 focal 公司自己是收购方的情况）
-use event_id tgt_gvkey rank_year transactionid using "$BUILD/stage/events_base.dta" if etype == "ma", clear
+use event_id etype tgt_gvkey rank_year transactionid using "$BUILD/stage/events_base.dta" if etype == "ma", clear
+drop etype
 rename transactionid primary_tx
 joinby primary_tx using "$BUILD/stage/ma_dups.dta"
 tempfile tx1
@@ -401,13 +402,15 @@ bysort event_id: gen byte _f = _n == 1
 count if _f
 ref_check ev_ma `r(N)'                    // 每个已完成事件都找到了自己的主交易
 
-use event_id tgt_gvkey rank_year transactionid using "$BUILD/stage/events_base.dta" ///
+use event_id etype tgt_gvkey rank_year transactionid using "$BUILD/stage/events_base.dta" ///
     if inlist(etype, "ma_cancelled", "ma_pending"), clear
+drop etype
 tempfile tx2
 save `tx2'
 
-use event_id tgt_gvkey rank_year ciq_tx using "$BUILD/stage/events_base.dta" ///
+use event_id etype tgt_gvkey rank_year ciq_tx using "$BUILD/stage/events_base.dta" ///
     if etype == "reg_ma" & !missing(ciq_tx), clear
+drop etype
 rename ciq_tx primary_tx
 joinby primary_tx using "$BUILD/stage/ma_dups.dta"
 

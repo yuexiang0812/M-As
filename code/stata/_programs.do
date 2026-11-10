@@ -206,13 +206,15 @@ program define rival_stack
     local hi = `ymax' - `window'
     local parts
     forvalues e = `lo'/`hi' {
-        use gvkey n using `ev' if year == `e' & _clean, clear
+        use gvkey year n _clean using `ev' if year == `e' & _clean, clear
+        drop year _clean
         if _N == 0 continue
         rename n n_event
         tempfile tr`e'
         quietly save `tr`e''
 
-        use gvkey using `ev' if inrange(year, `e' - `window', `e' + `window'), clear
+        use gvkey year using `ev' if inrange(year, `e' - `window', `e' + `window'), clear
+        drop year
         quietly duplicates drop
         gen byte _hit = 1
         tempfile hit`e'
