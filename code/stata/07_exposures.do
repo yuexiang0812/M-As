@@ -90,7 +90,7 @@ foreach y of local years {
     replace focal_is_acq = 0 if missing(focal_is_acq)
     gen byte acq_tnic3 = !missing(acq_rank_t)
     tempfile e`y'
-    save `e`y''
+    save `e`y'', emptyok
     local efiles `efiles' `e`y''
 
     *--------------------------------------------------------------------------
