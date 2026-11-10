@@ -1,11 +1,15 @@
+# 原始数据和生成的数据都不进版本库
+raw/*
+!raw/README.md
+data_parquet/
+rival_stata/
+stata_build/
 *.zip
 *.dta
-__MACOSX/
+*.part
 __pycache__/
-folder_data.zip
-folder_data.zip.part
+__MACOSX/
 dropbox_dataset/
-data_parquet/
+folder_data.zip
 dropbox_manifest.csv
 dropbox_nested_zip_manifest.csv
-rival_stata/

@@ -5,9 +5,9 @@
 产品市场竞争对手；如果某个对手被收购、申请破产或退市，focal 公司就受到一次竞争冲击。
 先建"focal 公司 × 事件"的底层长表（exposures），任何 Top-K、任何口径都是对它的筛选和汇总。
 
-用法（在存放 data_parquet/ 的目录下运行）:
-    python build_rival_events.py                # 依次运行全部阶段
-    python build_rival_events.py --stage events # 只运行某个阶段
+用法（在项目根目录下运行，先跑完 build_parquet.py）:
+    python code/python/build_rival_events.py                # 依次运行全部阶段
+    python code/python/build_rival_events.py --stage events # 只运行某个阶段
 阶段:
     events     事件表：并购（完成 / 取消 / 待定）、破产申请、退市（Compustat + CRSP）
     neighbors  每个公司-年份的 Top-100 对手和全部 TNIC-3 同行（含排名、相似度）
@@ -18,10 +18,12 @@
 输入（均在 data_parquet/ 下，由 build_parquet.py 生成）:
     ciq_transactions, ciq_gvkey, tnic_all/, tnic3, tnic3_hhi, fluidity,
     comp_funda, ccm_link, ccm_link_all, crsp_stocknames
-输出（写入 data_parquet/，并登记到 catalog.csv）:
-    rival_events, rival_acquirers, tnic_neighbors/, rival_market,
-    rival_exposures, rival_panel_<timing>_<align>, rival_measures_<timing>_<align>
-    其中 timing = ev（完成/生效日）或 ann（公告日），align = fis（财年）或 cal（日历年）
+输出:
+    data_parquet/ 下（并登记到 catalog.csv）:
+        rival_events, rival_acquirers, tnic_neighbors/, rival_market,
+        rival_exposures, rival_panel_<timing>_<align>, rival_measures_<timing>_<align>
+        其中 timing = ev（完成/生效日）或 ann（公告日），align = fis（财年）或 cal（日历年）
+    rival_stata/ 下: 以上各表的 Stata 版本和现成的 stacked DID 样本
 """
 
 import importlib
@@ -71,20 +73,29 @@ FINANCIAL_TYPES = ("Private Investment Firm", "Public Investment Firm", "Private
 
 # 范围：k10 = 排名前 10；k10t = 排名前 10 且属于 TNIC-3 同行；tnic3 = 全部 TNIC-3 同行
 SCOPES = [(f"k{k}", k, False) for k in KS] + [(f"k{k}t", k, True) for k in KS] + [("tnic3", 999999, True)]
-# 事件口径: 名称 -> (对暴露表的筛选条件, 收购方是否也必须在同一范围内, 数据从哪年开始覆盖)
+# 事件口径: 名称 -> (对暴露表的筛选条件, 对买方的要求, 数据从哪年开始覆盖)
+# 对买方的要求: None = 不要求; ACQ_SCOPE = 买方须和目标在同一范围内; 其余为固定条件（与范围无关）
 _MA = "etype = 'ma' AND valid AND NOT focal_is_acq"
 _MC = "etype = 'ma_cancelled' AND valid AND NOT focal_is_acq"
+ACQ_SCOPE = "scope"                 # 买方也在该范围内（严格口径）
+ACQ_TOP50 = "x.acq_rank <= 50"      # 买方在 focal 的前 50 名对手里
+ACQ_TNIC3 = "x.acq_tnic3"           # 买方是 focal 的任一 TNIC-3 同行
 FAMILIES = {
-    "ma_any":   (_MA, False, 2002),                                             # 对手被任何买方收购
-    "ma_strat": (_MA + " AND buyer_class IN ('strategic', 'mixed')", False, 2002),  # 买方是经营性公司
-    "ma_sic":   (_MA + " AND same_sic3", False, 2002),                          # 买方与目标同属 SIC 三位行业
-    "ma_hor":   (_MA + " AND horizontal_tnic3", False, 2002),                   # 买方与目标互为 TNIC-3 同行
-    "ma_riv":   (_MA, True, 2002),                                              # 买方也是 focal 的对手（严格口径）
-    "mc_any":   (_MC, False, 2002),                                             # 安慰剂：收购被取消
-    "mc_riv":   (_MC, True, 2002),                                              # 安慰剂：被取消的对手间收购
-    "bk":       ("etype = 'bankruptcy' AND valid", False, 2002),                # 对手申请破产 (Capital IQ)
-    "mx":       ("etype = 'reg_ma' AND NOT focal_is_acq", False, 1989),         # 对手因并购退市 (CRSP/Compustat)
-    "dx":       ("etype = 'reg_distress'", False, 1989),                        # 对手因困境退市 (CRSP/Compustat)
+    "ma_any":   (_MA, None, 2002),                                              # 对手被任何买方收购
+    "ma_strat": (_MA + " AND buyer_class IN ('strategic', 'mixed')", None, 2002),   # 买方是经营性公司
+    "ma_fin":   (_MA + " AND buyer_class = 'financial'", None, 2002),           # 对照：买方是纯财务投资者
+    "ma_sic":   (_MA + " AND same_sic3", None, 2002),                           # 买方与目标同属 SIC 三位行业
+    "ma_hor":   (_MA + " AND horizontal_tnic3", None, 2002),                    # 买方与目标互为 TNIC-3 同行
+    "ma_rivt":  (_MA, ACQ_TNIC3, 2002),                                         # 买方是 focal 的任一 TNIC-3 同行
+    "ma_riv50": (_MA, ACQ_TOP50, 2002),                                         # 买方在 focal 的前 50 名对手里
+    "ma_riv":   (_MA, ACQ_SCOPE, 2002),                                         # 买方和目标在同一范围内（严格口径）
+    "mc_any":   (_MC, None, 2002),                                              # 安慰剂：收购被取消
+    "mc_rivt":  (_MC, ACQ_TNIC3, 2002),                                         # 安慰剂：对应 ma_rivt
+    "mc_riv50": (_MC, ACQ_TOP50, 2002),                                         # 安慰剂：对应 ma_riv50
+    "mc_riv":   (_MC, ACQ_SCOPE, 2002),                                         # 安慰剂：对应 ma_riv
+    "bk":       ("etype = 'bankruptcy' AND valid", None, 2002),                 # 对手申请破产 (Capital IQ)
+    "mx":       ("etype = 'reg_ma' AND NOT focal_is_acq", None, 1989),          # 对手因并购退市 (CRSP/Compustat)
+    "dx":       ("etype = 'reg_distress'", None, 1989),                         # 对手因困境退市 (CRSP/Compustat)
 }
 VARIANTS = [(t, a) for t in ("ev", "ann") for a in ("fis", "cal")]   # 事件年份：完成日/公告日 × 财年/日历年
 
@@ -680,7 +691,8 @@ def stage_exposures(con, out: Path):
 # ---------------------------------------------------------------------------
 def combos():
     """所有 口径 × 范围 的组合（收购方也须在范围内的口径没有 Top-1）。"""
-    return [(f, sc) for f, (_, riv, _) in FAMILIES.items() for sc, k, _ in SCOPES if not (riv and k == 1)]
+    return [(f, sc) for f, (_, acq, _) in FAMILIES.items() for sc, k, _ in SCOPES
+            if not (acq == ACQ_SCOPE and k == 1)]
 
 
 def stage_panel(con, out: Path):
@@ -729,7 +741,8 @@ def stage_panel(con, out: Path):
         con.sql("DROP TABLE IF EXISTS meas")
         acq_in = "(CASE WHEN s.t THEN x.acq_rank_t <= s.k ELSE x.acq_rank <= s.k END)"
         mkt = "nullif(x.focal_sale + coalesce(m.sale, 0), 0)"
-        for i, (fam, (pred, riv, cov)) in enumerate(FAMILIES.items()):
+        for i, (fam, (pred, acq, cov)) in enumerate(FAMILIES.items()):
+            acq_cond = acq_in if acq == ACQ_SCOPE else acq     # 对买方的要求（None 表示不要求）
             q = f"""
                 SELECT x.gvkey, x.yr AS "year", '{fam}' AS family, s.scope,
                        count(*) AS n, count(DISTINCT x.tgt_gvkey) AS n_tgt, min(x.tgt_rank) AS min_rank,
@@ -739,7 +752,7 @@ def stage_panel(con, out: Path):
                        max(x.tgt_sale / nullif(x.focal_sale, 0)) AS relsize_max, sum(x.deal_value) AS deal_value
                 FROM x JOIN scopes s ON x.tgt_rank <= s.k AND (NOT s.t OR x.tgt_tnic3)
                 LEFT JOIN market_long m ON m.gvkey = x.gvkey AND m.yr = x.rank_year AND m.scope = s.scope
-                WHERE {pred} {'AND ' + acq_in if riv else ''} AND x.yr >= {cov}
+                WHERE {pred} {'AND ' + acq_cond if acq_cond else ''} AND x.yr >= {cov}
                 GROUP BY 1, 2, 4"""
             con.sql(("CREATE TABLE meas AS " if i == 0 else "INSERT INTO meas ") + q)
         save(con, 'SELECT * FROM meas ORDER BY family, scope, gvkey, "year"', out / f"rival_measures_{tag}.parquet")
@@ -796,10 +809,15 @@ def stage_panel(con, out: Path):
 FAMILY_LABELS = {
     "ma_any": "rival acquired (completed control deal), any buyer",
     "ma_strat": "rival acquired by an operating company",
+    "ma_fin": "rival acquired by a financial buyer",
     "ma_sic": "rival acquired by a buyer in the same SIC3",
     "ma_hor": "rival acquired by its TNIC-3 peer",
+    "ma_rivt": "rival acquired by a TNIC-3 peer of focal",
+    "ma_riv50": "rival acquired by a top-50 rival of focal",
     "ma_riv": "rival acquired by another rival of focal",
     "mc_any": "placebo: cancelled control bid for rival",
+    "mc_rivt": "placebo: cancelled bid by TNIC-3 peer of focal",
+    "mc_riv50": "placebo: cancelled bid by top-50 rival",
     "mc_riv": "placebo: cancelled bid by another rival",
     "bk": "rival bankruptcy filing (Capital IQ)",
     "mx": "rival delisted via M&A (CRSP/Compustat)",
@@ -817,7 +835,8 @@ BASE_LABELS = {
     "own_div_n": "# completed divestitures of units by focal", "own_tgt_n": "# control bids for focal announced",
 }
 STACK_DEFAULTS = [("ma_riv", "k10"), ("ma_riv", "k10t"), ("ma_riv", "k20"), ("ma_riv", "k20t"),
-                  ("mc_any", "k10t"), ("bk", "k10t"), ("dx", "k10t")]
+                  ("ma_riv50", "k10t"), ("ma_rivt", "k10t"), ("ma_hor", "k5t"), ("ma_sic", "k5t"),
+                  ("ma_any", "k1"), ("ma_fin", "k10t"), ("mc_any", "k10t"), ("bk", "k10t"), ("dx", "k10t")]
 
 
 def scope_label(sc: str) -> str:

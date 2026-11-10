@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """竞争对手事件数据的二次加工：取出某个口径的处理变量、自定义口径、生成 stacked DID 样本、导出 Stata。
 
-依赖 build_rival_events.py 生成的 data_parquet/rival_*.parquet。
+依赖 build_rival_events.py 生成的 data_parquet/rival_*.parquet。在项目根目录下运行。
 
 Python 用法:
     from rival_tools import treatment, custom_treatment, stacked, to_dta
@@ -19,9 +19,9 @@ Python 用法:
     to_dta(s, "stacked_ma_riv_k10.dta")
 
 命令行:
-    python rival_tools.py stack --family ma_riv --scope k10 --window 3 --out stacked_ma_riv_k10.dta
-    python rival_tools.py custom --where "etype = 'ma' AND valid AND tgt_rank <= 10" --out my_treatment.dta
-    python rival_tools.py list          # 列出所有口径和范围
+    python code/python/rival_tools.py stack --family ma_riv --scope k10 --window 3 --out stacked_ma_riv_k10.dta
+    python code/python/rival_tools.py custom --where "etype = 'ma' AND valid AND tgt_rank <= 10" --out my_treatment.dta
+    python code/python/rival_tools.py list          # 列出所有口径和范围
 
 口径 (family) 和范围 (scope) 的含义见 docs/rival_events.md。
 事件年份的对齐方式：timing = ev（完成/生效日，默认）或 ann（公告日）；align = fis（财年，默认）或 cal（日历年）。
@@ -232,8 +232,9 @@ def main():
 
     if args.cmd == "list":
         print("口径 (family):")
-        for f, (pred, riv, cov) in FAMILIES.items():
-            print(f"  {f:<9} 自 {cov} 年  {pred}{' AND 收购方也在范围内' if riv else ''}")
+        for f, (pred, acq, cov) in FAMILIES.items():
+            acq_txt = "" if acq is None else " AND 买方也在同一范围内" if acq == "scope" else f" AND {acq[2:]}"
+            print(f"  {f:<9} 自 {cov} 年  {pred}{acq_txt}")
         print("范围 (scope): " + ", ".join(s[0] for s in SCOPES))
     elif args.cmd == "treat":
         save(treatment(args.family, args.scope, args.timing, args.align, args.data), args.out)

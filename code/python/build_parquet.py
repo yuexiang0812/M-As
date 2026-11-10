@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """把原始数据统一转换为 Parquet，便于后续与 Capital IQ 数据合并。
 
-用法（在存放原始数据的目录下运行）:
-    python build_parquet.py                       # 转换 dropbox_dataset/ 和 Capital IQ zip
-    python build_parquet.py --skip-ciq            # 只转换 dropbox_dataset/
-    python build_parquet.py --only tnic_all       # 只转换某几张表（可多个）
+用法（在项目根目录下运行；原始数据放在 raw/ 里，见 raw/README.md）:
+    python code/python/build_parquet.py                   # 转换全部
+    python code/python/build_parquet.py --skip-ciq        # 只转换 raw/dropbox_dataset/
+    python code/python/build_parquet.py --only tnic_all   # 只转换某几张表（可多个）
 
 输入:
-    dropbox_dataset/                  fetch_folder.py 解压出的文件夹（原样保留，不修改）
-    rb5xgkozvjtmwrft.dta.zip          process_data.py 下载的 Capital IQ 交易数据（不需要解压）
-    z3icmcdmzzsnaec9.dta.zip          fetch_ciq_symbols.py 下载的 Capital IQ 代码对照表（不需要解压）
+    raw/dropbox_dataset/              Dropbox 文件夹的内容（原样保留，不修改）
+    raw/rb5xgkozvjtmwrft.dta.zip      Capital IQ 交易数据（不需要解压）
+    raw/z3icmcdmzzsnaec9.dta.zip      Capital IQ 代码对照表（不需要解压）
 输出:
     data_parquet/<表名>.parquet       每张表一个文件；大表为目录（按年份分文件）
     data_parquet/catalog.csv          表清单：表名、路径、行数、列数、主键、来源、说明
@@ -282,16 +282,18 @@ def describe_output(path: Path) -> tuple[int, int]:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--src", default="dropbox_dataset", help="解压后的 Dropbox 文件夹")
-    ap.add_argument("--ciq-zip", default="rb5xgkozvjtmwrft.dta.zip", help="Capital IQ 数据 zip")
+    ap.add_argument("--src", default="raw/dropbox_dataset", help="Dropbox 文件夹的内容")
+    ap.add_argument("--ciq-zip", default="raw/rb5xgkozvjtmwrft.dta.zip", help="Capital IQ 交易数据 zip")
     ap.add_argument("--out", default="data_parquet", help="输出目录")
     ap.add_argument("--only", nargs="*", help="只构建这些表")
-    ap.add_argument("--ciq-symbols-zip", default="z3icmcdmzzsnaec9.dta.zip", help="Capital IQ 代码对照表 zip")
+    ap.add_argument("--ciq-symbols-zip", default="raw/z3icmcdmzzsnaec9.dta.zip", help="Capital IQ 代码对照表 zip")
     ap.add_argument("--skip-ciq", action="store_true", help="跳过 Capital IQ 数据（交易数据和代码对照表）")
     ap.add_argument("--force", action="store_true", help="已存在的输出也重新生成")
     args = ap.parse_args()
 
     src, out, ciq_zip, sym_zip = Path(args.src), Path(args.out), Path(args.ciq_zip), Path(args.ciq_symbols_zip)
+    if not src.is_dir():
+        sys.exit(f"找不到 {src}/ 。请在项目根目录下运行，并把 Dropbox 文件夹的内容放到 {src}/ （见 raw/README.md）。")
     out.mkdir(parents=True, exist_ok=True)
     spec = tables(src, out, ciq_zip, sym_zip)
     names = args.only or [n for n in spec if not (args.skip_ciq and n.startswith("ciq_"))]
