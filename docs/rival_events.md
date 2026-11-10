@@ -21,7 +21,7 @@ python build_rival_events.py
 | `data_parquet/rival_events.parquet` | 事件表，每个事件一行 | 22,583 |
 | `data_parquet/rival_acquirers.parquet` | 并购事件的买方，每个事件 × 买方一行 | 13,491 |
 | `data_parquet/tnic_neighbors/` | 每个公司-年份的 Top-100 对手和全部 TNIC-3 同行（每年一个文件） | 3,600 万 |
-| `data_parquet/rival_market.parquet` | 公司-年份的对手汇总（Top-K 对手的相似度之和、销售额之和） | 188,395 |
+| `data_parquet/rival_market.parquet` | 公司-年份的对手汇总（Top-K 对手的相似度之和、销售额之和） | 188,422 |
 | `data_parquet/rival_exposures.parquet` | **暴露长表**：focal 公司 × 事件 | 449 万 |
 | `data_parquet/rival_panel_<对齐>.parquet` | **公司-年份面板**（4 个版本） | 188,422 |
 | `data_parquet/rival_measures_<对齐>.parquet` | 强度指标长表（4 个版本） | 约 500 万 |
@@ -113,6 +113,36 @@ python build_rival_events.py
 - **首次事件年份**：`<口径>_<范围>_g`，同一公司各年取值相同，从未受处理则缺失。可直接用作 `csdid` 等估计量的 cohort 变量。
 - **结果与控制变量**：`prodmktfluid`、`tnic3hhi`、`tnic3tsimm`、`n_tnic3`（TNIC-3 同行数），Compustat 变量（`at`、`sale`、`ceq`、`ib`、`xrd` 等，1998 年起），`sic`、`sic2`、`sic3`、`manuf`（SIC 2000–3999）。
 - **公司自己的并购活动**：`own_acq_n`（当年完成的控制权收购笔数）、`own_acq_val`（金额）、`own_div_n`（剥离业务笔数）、`own_tgt_n`（自己成为收购目标的次数）。可作控制变量或用来剔除样本。
+
+## 各口径的处理频率
+
+按完成日、财年对齐（`ev_fis`），从数据覆盖的第一年到 2023 年。"干净事件"指同一公司前后 3 年内没有别的事件年份。全部 146 个 口径 × 范围 的数字在 [rival_summary_treatment.csv](rival_summary_treatment.csv)，各类事件的逐年数量在 [rival_summary_events_by_year.csv](rival_summary_events_by_year.csv)。
+
+| 口径 | 范围 | 每年受处理的公司比例 | 曾受处理的公司 | 其中制造业 | 干净事件 |
+|---|---|---|---|---|---|
+| `ma_riv` | `k5` | 1.3% | 1,130 | 375 | 1,117 |
+| `ma_riv` | `k10` | 3.7% | 2,479 | 813 | 2,424 |
+| `ma_riv` | `k10t` | 3.3% | 2,207 | 649 | 2,160 |
+| `ma_riv` | `k20` | 8.9% | 4,344 | 1,458 | 3,840 |
+| `ma_riv` | `k20t` | 7.3% | 3,593 | 1,028 | 3,103 |
+| `ma_riv` | `tnic3` | 40.0% | 6,972 | 2,575 | 1,596 |
+| `ma_hor` | `k10t` | 14.6% | 5,684 | 2,003 | 3,953 |
+| `ma_sic` | `k10t` | 15.1% | 5,882 | 2,246 | 3,915 |
+| `ma_any` | `k1` | 4.4% | 3,232 | 1,210 | 3,222 |
+| `ma_any` | `k3` | 12.4% | 6,159 | 2,389 | 5,274 |
+| `ma_any` | `k5` | 19.7% | 7,444 | 2,918 | 4,954 |
+| `ma_any` | `k10` | 34.6% | 8,741 | 3,465 | 3,029 |
+| `mc_any` | `k10t` | 4.8% | 3,356 | 1,090 | 3,301 |
+| `mc_riv` | `k20` | 1.1% | 900 | 347 | 902 |
+| `bk` | `k10t` | 5.7% | 3,485 | 1,389 | 3,077 |
+| `dx` | `k10t` | 10.8% | 9,329 | 3,488 | 7,258 |
+| `mx` | `k10t` | 27.7% | 13,155 | 4,536 | 6,115 |
+
+怎么读这张表：
+
+- 严格口径 `ma_riv` 在 `k10`、`k20` 下，每家受处理的公司通常只受处理一次，干净事件有两三千个，适合做 0/1 处理变量。
+- 宽口径 `ma_any` 在 `k10` 及以上，三分之一以上的公司每年都受处理，干净事件反而变少；只适合用 `k1`、`k3`、`k5`，更大的范围应改用强度指标。
+- 事件分散在各年：`ma_riv_k10` 每年有 88–259 家公司受处理（制造业 21–93 家），不集中在某一两年。
 
 ## 强度指标
 

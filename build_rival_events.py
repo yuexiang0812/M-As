@@ -162,8 +162,12 @@ def base_tables(con):
                arg_max(try_cast(fyr AS INTEGER), datadate) AS fyr,
                arg_max(try_cast(sich AS INTEGER), datadate) AS sich
         FROM comp_funda GROUP BY 1, 2""")
+    # 每家公司最常用的财年结束月份（并列时取最近使用的，保证结果可重复）
     con.sql("""CREATE OR REPLACE TABLE fyr_mode AS
-        SELECT gvkey, mode(fyr) AS fyr FROM fy WHERE fyr IS NOT NULL GROUP BY 1""")
+        SELECT gvkey, fyr FROM (
+            SELECT gvkey, fyr, row_number() OVER (PARTITION BY gvkey ORDER BY count(*) DESC, max(y) DESC, fyr) AS rn
+            FROM fy WHERE fyr IS NOT NULL GROUP BY 1, 2)
+        WHERE rn = 1""")
     con.sql("""CREATE OR REPLACE TABLE comp_hdr AS
         SELECT gvkey, any_value(conm) AS conm, any_value(dlrsn) AS dlrsn, any_value(dldte)::DATE AS dldte,
                any_value(try_cast(sic AS INTEGER)) AS sic_hdr

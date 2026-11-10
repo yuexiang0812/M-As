@@ -11,3 +11,18 @@ wrds_gvkey_cik_link,wrds_gvkey_cik_link.parquet,34294,19,1.5,"gvkey, cik",WRDS S
 cik_gvkey,cik_gvkey.parquet,1003087,27,19.6,"cik, gvkey",Wenzhi Ding Std_Security_Code,CIK-GVKEY 对照表（含 No Link 记录）
 tnic_all,tnic_all,1024958418,5,2502.0,"year, gvkey1, gvkey2",Hoberg-Phillips,TNIC 全部配对（未设阈值），每年一个文件
 ciq_transactions,ciq_transactions.parquet,4661602,161,675.4,"transactionid, companyrelid",S&P Capital IQ,Capital IQ 交易数据（并购、融资等）
+ciq_symbols,ciq_symbols.parquet,32916623,19,440.9,"companyid, symbolid",S&P Capital IQ (WRDS),Capital IQ 代码对照表：companyid 与 gvkey/CIK/CUSIP/ISIN/ticker 等，含有效期
+ciq_gvkey,ciq_gvkey.parquet,148133,10,4.5,"companyid, gvkey, startdate",S&P Capital IQ (WRDS),Capital IQ companyid 与 Compustat gvkey 对照（取自 ciq_symbols）
+tnic_neighbors,tnic_neighbors,36368148,6,128.3,"year, gvkey, rival",derived (build_rival_events.py),每个公司-年份的 Top-100 对手和全部 TNIC-3 同行：排名、相似度、是否 TNIC-3（每年一个文件）
+rival_market,rival_market.parquet,188422,40,20.9,"gvkey, year",derived (build_rival_events.py),公司-年份的对手汇总：TNIC-3 同行数，Top-K 对手的相似度之和、销售额之和
+rival_events,rival_events.parquet,22583,62,1.6,event_id,derived (build_rival_events.py),事件表：并购（完成/取消/待定）、破产申请、Compustat/CRSP 退市；目标公司、日期、买方汇总、横向标记
+rival_acquirers,rival_acquirers.parquet,13491,15,0.3,"event_id, acq_companyid",derived (build_rival_events.py),并购事件的买方：类型、gvkey、与目标公司的 TNIC 相似度和相互排名
+rival_exposures,rival_exposures.parquet,4493368,36,74.6,"gvkey, event_id",derived (build_rival_events.py),暴露长表：focal 公司 × 事件；目标公司和收购方在 focal 对手中的排名、相似度、规模、事件年份
+rival_panel_ev_fis,rival_panel_ev_fis.parquet,188422,334,21.1,"gvkey, year",derived (build_rival_events.py),公司-年份面板（事件年份按完成/生效日、财年对齐）：各口径×范围的事件数与首次事件年份
+rival_measures_ev_fis,rival_measures_ev_fis.parquet,5030780,13,140.2,"gvkey, year, family, scope",derived (build_rival_events.py),强度指标长表（完成/生效日、财年）：事件数、相似度份额、销售份额、模拟 ΔHHI 等
+rival_panel_ev_cal,rival_panel_ev_cal.parquet,188422,334,21.0,"gvkey, year",derived (build_rival_events.py),公司-年份面板（事件年份按完成/生效日、日历年对齐）：各口径×范围的事件数与首次事件年份
+rival_measures_ev_cal,rival_measures_ev_cal.parquet,5023849,13,139.8,"gvkey, year, family, scope",derived (build_rival_events.py),强度指标长表（完成/生效日、日历年）：事件数、相似度份额、销售份额、模拟 ΔHHI 等
+rival_panel_ann_fis,rival_panel_ann_fis.parquet,188422,334,21.1,"gvkey, year",derived (build_rival_events.py),公司-年份面板（事件年份按公告日、财年对齐）：各口径×范围的事件数与首次事件年份
+rival_measures_ann_fis,rival_measures_ann_fis.parquet,4968434,13,138.3,"gvkey, year, family, scope",derived (build_rival_events.py),强度指标长表（公告日、财年）：事件数、相似度份额、销售份额、模拟 ΔHHI 等
+rival_panel_ann_cal,rival_panel_ann_cal.parquet,188422,334,21.1,"gvkey, year",derived (build_rival_events.py),公司-年份面板（事件年份按公告日、日历年对齐）：各口径×范围的事件数与首次事件年份
+rival_measures_ann_cal,rival_measures_ann_cal.parquet,4948984,13,138.3,"gvkey, year, family, scope",derived (build_rival_events.py),强度指标长表（公告日、日历年）：事件数、相似度份额、销售份额、模拟 ΔHHI 等
