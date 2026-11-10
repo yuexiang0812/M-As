@@ -1,70 +1,84 @@
-# M&A 数据处理
+# 竞争对手并购与退出事件数据集
 
-数据文件都不放在仓库里，只放脚本。在本地存放数据的文件夹里依次运行：
+为"竞争压力 → 排放"的研究构建交错发生的竞争冲击：用 Hoberg-Phillips 的 TNIC 相似度确定每家公司（gvkey）每年的产品市场竞争对手，识别这些对手**被横向并购、被其他方式收购、申请破产或退市**的事件，生成可直接用于 DID 的公司-年份面板、强度指标和 stacked 样本。
 
-```bash
-python process_data.py     # 下载 Capital IQ 交易数据 (rb5xgkozvjtmwrft.dta.zip, 1.1 GB；解压后 43 GB)
-python fetch_folder.py     # 下载 Dropbox 文件夹 -> folder_data.zip (5.7 GB)，解压到 dropbox_dataset/，生成文件清单
-python fetch_ciq_symbols.py  # 下载 Capital IQ 代码对照表 (z3icmcdmzzsnaec9.dta.zip, 0.6 GB；解压后 16 GB)
-python build_parquet.py    # 把所有表格数据统一转成 Parquet -> data_parquet/ (约 3.5 GB)
-python build_rival_events.py  # 构建竞争对手事件数据集 -> data_parquet/rival_*.parquet 和 rival_stata/*.dta
+完整的过程、规则、理由和质量检查见 **[docs/竞争对手事件数据集_说明报告.docx](docs/)**；变量和用法的速查见 [docs/rival_events.md](docs/rival_events.md)。
+
+## 文件夹
+
+```
+M-As/
+├── README.md                  本文件
+├── raw/                       原始数据（不在版本库中，需自己放入，见 raw/README.md）
+├── code/
+│   ├── python/                Python 流程（完整、已运行，生成了交付数据）
+│   └── stata/                 Stata 流程（与 Python 逐条对应，可独立从原始数据重建全部数据集）
+├── docs/                      说明报告（Word）、速查文档、汇总统计
+├── data_parquet/              Python 流程的中间与最终数据（运行后生成）
+├── rival_stata/               Python 流程导出的最终 Stata 数据集（运行后生成；交付包中已附）
+├── stata_build/               Stata 流程的中间文件（运行后生成）
+└── stata_output/              Stata 流程的最终数据集（运行后生成）
 ```
 
-依赖（requests、pandas、pyarrow、duckdb）会自动安装。前四步大约需要 1 小时，主要时间花在 TNIC 全部配对（23 GB 文本）和 Capital IQ（43 GB）的转换上；最后一步约 7 分钟。
+## 运行
 
-## 竞争对手事件数据集
+先按 [raw/README.md](raw/README.md) 把原始数据放进 `raw/`。以下命令都在项目根目录下运行。
 
-`build_rival_events.py` 识别每家公司的 TNIC 竞争对手被收购、申请破产或退市的事件，生成公司-年份面板和 stacked DID 样本。
-详细说明（事件定义、变量命名、用法、注意事项）见 [docs/rival_events.md](docs/rival_events.md)。
+**Python 流程**（Python 3.10+；依赖 pandas、pyarrow、duckdb、requests，缺少时会自动安装）：
 
-- 面板：`rival_stata/rival_panel_ev_fis.dta`（按财年对齐）或 `rival_panel_ev_cal.dta`（按日历年对齐）
-- 处理变量：`<口径>_<范围>`，如 `ma_riv_k10` = 当年"目标和买方都在该公司前 10 名对手里"的收购笔数
-- 现成的 stacked DID 样本：`rival_stata/stacked_ma_riv_k10_w3.dta` 等
-- 自定义口径：`python rival_tools.py custom --where "..." --out my_treatment.dta`
+```bash
+python code/python/build_parquet.py
+```
 
-## 调用数据
+```bash
+python code/python/build_rival_events.py
+```
+
+第一步把原始数据统一转成 Parquet（约 1 小时，主要是 TNIC 全配对和 Capital IQ 两个大文件）；第二步构建全部数据集（约 10 分钟），结果在 `data_parquet/` 和 `rival_stata/`。
+
+**Stata 流程**（Stata 16+；需先解压 `raw/` 中的三个压缩包，见 raw/README.md）：
+
+```stata
+cd "D:/research/M-As"
+do code/stata/00_master.do
+```
+
+结果在 `stata_output/`，日志在 `stata_build/logs/`。最后一步会把结果与 `rival_stata/` 中的 Python 版逐格比较。详见 [code/stata/README.md](code/stata/README.md)。
+
+## 主要结果文件（`rival_stata/` 或 `stata_output/`）
+
+| 文件 | 内容 |
+|---|---|
+| `rival_panel_ev_fis.dta` 等 4 个 | 公司-年份面板（188,422 行 × 484 列）：15 种事件口径 × 15 种对手范围的处理变量和首次事件年份；fluidity、HHI、Compustat 变量。四个版本对应事件年份的四种对齐方式（完成日/公告日 × 财年/日历年） |
+| `rival_events.dta` | 事件表：每个事件一行（并购完成/取消/待定、破产申请、退市），含买方、横向标记、核对字段 |
+| `rival_acquirers.dta` | 买方表：每个事件 × 买方一行 |
+| `rival_exposures_ma.dta` 等 3 个 | 暴露长表：每个 focal 公司 × 事件一行，含目标和买方在 focal 对手中的排名、相似度 |
+| `rival_measures_ev_fis.dta` | 强度指标：被移除的相似度占比、销售份额、模拟 ΔHHI 等 |
+| `stacked_*_w3.dta` 13 个 | 现成的 stacked DID 样本（事件前后各 3 年） |
+
+## Python 工具
+
+```bash
+python code/python/rival_tools.py list
+```
+
+```bash
+python code/python/rival_tools.py custom --where "etype = 'ma' AND valid AND NOT focal_is_acq AND tgt_rank <= 10 AND acq_rank <= 20" --out my_treatment.dta
+```
+
+`code/python/data_catalog.py` 可以用 pandas 或 DuckDB 读取 `data_parquet/` 中的任意表：
 
 ```python
-from data_catalog import load, connect, catalog, schema
-
-catalog()                                   # 所有表：行数、大小、主键、来源
-schema("ciq_transactions")                  # 列名、类型、Capital IQ 变量标签
-
-# pandas：只读需要的列和行
-ma = load("ciq_transactions",
-          columns=["transactionid", "announceddate", "tgtcompanyid", "relcompanyid", "compreltotrans"],
-          filters=[("transactiontype", "==", "Merger/Acquisition")])
-
-# DuckDB：大表直接用 SQL 查询和合并，不需要整表读进内存
-con = connect()
-con.sql("SELECT year, count(*) FROM tnic_all GROUP BY year ORDER BY year").df()
+import sys; sys.path.insert(0, "code/python")
+from data_catalog import load, connect, catalog
+catalog()                                    # 所有表：行数、大小、主键、来源
+con = connect()                              # DuckDB：每张表注册为同名视图
+con.sql("SELECT etype, count(*) FROM rival_events GROUP BY 1").df()
 ```
 
 ## 数据约定
 
-- 列名一律小写；`gvkey` 为整数 (Compustat 的 `001004` = Hoberg 的 `1004`)
-- `cik`、`permno`、`permco`、Capital IQ 的 `*id` 列为整数；日期为 datetime
-- CUSIP、SIC、NAICS、ticker 等代码保留为字符串（不丢前导零）
-- CCM 的 `linkenddt` 缺失表示至今有效（`linkenddt_flag == "E"`）
-- `ciq_transactions` 每行是"交易 × 相关公司"，同一 `transactionid` 可能有多行
-
-## 表
-
-| 表 | 主键 | 来源 |
-|---|---|---|
-| `ciq_transactions` | transactionid, companyrelid | S&P Capital IQ |
-| `ciq_symbols` | companyid, symbolid | Capital IQ 代码对照表（gvkey/CIK/CUSIP/ISIN/ticker，含有效期） |
-| `ciq_gvkey` | companyid, gvkey, startdate | 由 `ciq_symbols` 提取的 companyid ↔ gvkey |
-| `tnic3`, `tnic_all`（按年分文件） | year, gvkey1, gvkey2 | Hoberg-Phillips |
-| `tnic3_hhi`, `fluidity` | gvkey, year | Hoberg-Phillips |
-| `comp_funda` | gvkey, datadate | Compustat |
-| `ccm_link`, `ccm_link_all` | gvkey, lpermno, linkdt | CRSP/Compustat Merged |
-| `crsp_stocknames`, `crsp_msf` | permno | CRSP |
-| `wrds_gvkey_cik_link`, `cik_gvkey` | gvkey, cik | WRDS SEC Analytics / Std_Security_Code |
-| `rival_events`, `rival_acquirers` | event_id | 由 `build_rival_events.py` 生成：事件及其买方 |
-| `tnic_neighbors`（按年分文件）, `rival_market` | year, gvkey, rival | 每个公司-年份的 Top-100 对手和 TNIC-3 同行 |
-| `rival_exposures` | gvkey, event_id | focal 公司 × 事件的暴露长表 |
-| `rival_panel_*`, `rival_measures_*` | gvkey, year | 公司-年份面板和强度指标长表（四种年份对齐方式） |
-
-注意：`crsp_msf`（Monthly Stock File）只有证券头信息，没有收益率、价格、股数。Capital IQ 交易数据本身没有 gvkey，
-通过 `ciq_gvkey`（companyid ↔ gvkey，注意有效期 startdate/enddate）与其他表合并。
+- 列名一律小写；`gvkey` 为整数（Compustat 的 `001004` = Hoberg 的 `1004`）
+- `cik`、`permno`、Capital IQ 的 `*id` 列为整数；日期为日期类型
+- CUSIP、SIC、ticker、退市原因代码等保留为字符串（不丢前导零）
+- TNIC 的年份 = 财年结束日所在的日历年
